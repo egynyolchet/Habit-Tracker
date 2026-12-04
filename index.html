@@ -7,142 +7,102 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="page-shell">
-    <header class="hero">
-      <div class="hero-main">
-        <div class="hero-topline">
-          <p id="eyebrowLabel" class="eyebrow">Terv követő v0.0.2</p>
-          <div class="hero-badges">
-            <label class="language-picker" for="languageSelect">
-              <select id="languageSelect">
-                <option value="hu">HU</option>
-                <option value="en">ENG</option>
-                <option value="pl">PL</option>
-                <option value="de">DE</option>
-              </select>
-            </label>
-            <button id="editProfileButton" class="ghost-button hero-profile-button" type="button">Név módosítása</button>
-          </div>
-        </div>
-        <h1 id="heroGreeting">Szia, Domin!</h1>
-        <p id="heroCopy" class="hero-copy">
-          Kövesd, ami számít és nézd át a hetedet felesleges bonyodalmak nélkül.
-        </p>
-        <p class="daily-quote" id="dailyQuote"></p>
+    <header class="masthead">
+      <div class="masthead-main">
+        <h1 id="todayLabel"></h1>
+        <p class="masthead-meta"><span id="weekRange"></span><span id="focusSummary"></span></p>
       </div>
-      <div class="hero-card">
+      <div class="masthead-tools">
+        <select id="languageSelect" aria-label="Language">
+          <option value="hu">HU</option>
+          <option value="en">ENG</option>
+          <option value="pl">PL</option>
+          <option value="de">DE</option>
+        </select>
         <div class="theme-switch" role="group" aria-label="Téma választó">
           <button id="lightModeButton" class="theme-button" type="button">Világos</button>
           <button id="darkModeButton" class="theme-button" type="button">Sötét</button>
         </div>
-        <div class="scheme-picker">
-          <label id="schemeLabel" class="scheme-label" for="schemeSelect">Oldal séma</label>
-          <select id="schemeSelect">
-            <option value="aurora">Aurora</option>
-            <option value="sand">Sand</option>
-            <option value="graphite">Graphite</option>
-          </select>
-        </div>
-        <p id="heroDateLabel" class="hero-date-label">Ma</p>
-        <p class="hero-date" id="todayLabel"></p>
-        <div class="countdown-block">
-          <p class="countdown-value" id="midnightCountdown">⏳ 00:00:00</p>
-        </div>
-        <p class="hero-date-subtle" id="focusSummary"></p>
+        <button id="editProfileButton" class="ghost-button" type="button"></button>
       </div>
     </header>
 
     <main>
-      <section class="tab-bar" role="tablist" aria-label="Fő nézetek">
+      <nav class="tab-bar" role="tablist" aria-label="Fő nézetek">
         <button id="overviewTabButton" class="tab-button is-active" type="button" role="tab" aria-selected="true">Áttekintés</button>
         <button id="calendarTabButton" class="tab-button" type="button" role="tab" aria-selected="false">Naptár</button>
-      </section>
+      </nav>
 
       <section id="overviewView" class="tab-view is-active">
         <div class="layout">
-          <section class="panel add-panel">
+          <dl class="stats-grid" id="statsGrid"></dl>
+
+          <section class="panel habits-panel">
             <div class="panel-heading">
-              <div>
-                <p id="addPanelKicker" class="panel-kicker">Új cél</p>
-                <h2 id="addPanelTitle">Adj hozzá egy eseményt!</h2>
-              </div>
+              <h2 id="habitsPanelTitle">Heti nézet</h2>
+              <button id="resetSamplesButton" class="ghost-button" type="button">Minta betöltése</button>
             </div>
+            <div id="habitsList" class="ledger"></div>
+          </section>
 
-            <form id="habitForm" class="habit-form">
-              <label>
-                <span id="habitNameLabel">Szokás neve</span>
-                <input id="habitName" name="habitName" type="text" maxlength="40" placeholder="Reggeli séta" required>
-              </label>
-
-              <label>
-                <span id="habitReasonLabel">Miért fontos?</span>
-                <input id="habitReason" name="habitReason" type="text" maxlength="80" placeholder="Egyenletesebbé teszi az energiaszintemet">
-              </label>
-
-              <div class="form-row">
-                <label>
-                  <span id="habitFrequencyLabel">Ritmus</span>
-                  <select id="habitFrequency" name="habitFrequency">
-                    <option value="daily">Napi</option>
-                    <option value="weekly">Heti</option>
-                  </select>
-                </label>
-
-                <label id="targetLabel">
-                  Heti cél
-                  <input id="habitTarget" name="habitTarget" type="number" min="1" max="7" value="1" required>
-                </label>
-
-                <label>
-                  <span id="habitColorLabel">Szín</span>
-                  <input id="habitColor" name="habitColor" type="color" value="#f97316">
-                </label>
+          <aside class="side">
+            <section class="panel add-panel">
+              <div class="panel-heading">
+                <h2 id="addPanelTitle">Új cél</h2>
               </div>
+              <form id="habitForm" class="habit-form">
+                <label>
+                  <span id="habitNameLabel">Szokás neve</span>
+                  <input id="habitName" name="habitName" type="text" maxlength="40" placeholder="Reggeli séta" required>
+                </label>
+                <label>
+                  <span id="habitReasonLabel">Miért fontos?</span>
+                  <input id="habitReason" name="habitReason" type="text" maxlength="80" placeholder="Egyenletesebbé teszi az energiaszintemet">
+                </label>
+                <div class="form-row">
+                  <label>
+                    <span id="habitFrequencyLabel">Ritmus</span>
+                    <select id="habitFrequency" name="habitFrequency">
+                      <option value="daily">Napi</option>
+                      <option value="weekly">Heti</option>
+                    </select>
+                  </label>
+                  <label id="targetLabel">
+                    Heti cél
+                    <input id="habitTarget" name="habitTarget" type="number" min="1" max="7" value="1" required>
+                  </label>
+                  <label>
+                    <span id="habitColorLabel">Szín</span>
+                    <input id="habitColor" name="habitColor" type="color" value="#f97316">
+                  </label>
+                </div>
+                <button id="habitSubmitButton" class="primary-button" type="submit">Szokás hozzáadása</button>
+              </form>
+            </section>
 
-              <button id="habitSubmitButton" class="primary-button" type="submit">Szokás hozzáadása</button>
-            </form>
-
-            <div class="backup-tools">
-              <div>
-                <p id="backupKicker" class="panel-kicker">Biztonsági mentés</p>
-                <h3 id="backupTitle">Adatok exportálása és importálása</h3>
-                <p id="backupCopy" class="backup-copy">Mentsd le a szokásaidat egy fájlba, vagy tölts vissza egy korábbi mentést.</p>
+            <section class="panel insights-panel">
+              <div class="panel-heading">
+                <h2 id="insightsTitle">Heti áttekintés</h2>
               </div>
+              <div id="weeklyOverview" class="weekly-overview"></div>
+            </section>
+
+            <section class="panel backup-tools">
+              <h2 id="backupTitle">Adatok exportálása és importálása</h2>
+              <p id="backupCopy" class="backup-copy">Mentsd le a szokásaidat egy fájlba, vagy tölts vissza egy korábbi mentést.</p>
               <div class="backup-actions">
                 <button id="exportDataButton" class="ghost-button" type="button">Adatok exportálása</button>
                 <button id="importDataButton" class="ghost-button" type="button">Mentés visszatöltése</button>
                 <input id="importFileInput" type="file" accept="application/json" hidden>
               </div>
               <p id="backupStatus" class="backup-status" aria-live="polite"></p>
-            </div>
-          </section>
-
-          <section class="stats-grid" id="statsGrid"></section>
-
-          <section class="panel habits-panel">
-            <div class="panel-heading">
-              <div>
-                <p id="habitsPanelKicker" class="panel-kicker">Heti nézet</p>
-                <h2 id="habitsPanelTitle">Szokásaid</h2>
-              </div>
-              <button id="resetSamplesButton" class="ghost-button" type="button">Minta betöltése</button>
-            </div>
-            <div id="habitsList" class="habits-list"></div>
-          </section>
-
-          <section class="panel insights-panel">
-            <div class="panel-heading">
-              <div>
-                <p id="insightsKicker" class="panel-kicker">Lendület</p>
-                <h2 id="insightsTitle">Heti áttekintés</h2>
-              </div>
-            </div>
-            <div id="weeklyOverview" class="weekly-overview"></div>
-          </section>
+            </section>
+          </aside>
         </div>
       </section>
 
@@ -151,7 +111,6 @@
           <div class="panel calendar-panel">
             <div class="panel-heading">
               <div>
-                <p id="calendarKicker" class="panel-kicker">Naptár</p>
                 <h2 id="calendarTitle">Havi nézet</h2>
               </div>
               <div class="calendar-nav">
@@ -167,7 +126,6 @@
           <div class="panel calendar-import-panel">
             <div class="panel-heading">
               <div>
-                <p id="calendarImportKicker" class="panel-kicker">Google Naptár</p>
                 <h2 id="calendarImportTitle">Naptár importálása</h2>
               </div>
             </div>
@@ -182,7 +140,6 @@
           <div class="panel calendar-import-panel">
             <div class="panel-heading">
               <div>
-                <p id="manualEventKicker" class="panel-kicker">Kézi esemény</p>
                 <h2 id="manualEventTitle">Program hozzáadása</h2>
               </div>
             </div>
@@ -243,7 +200,6 @@
   </div>
   <div id="welcomeModal" class="welcome-modal" aria-hidden="true">
     <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-      <p id="welcomeKicker" class="panel-kicker">Első indítás</p>
       <h2 id="welcomeTitle">Hogy szólíthatlak?</h2>
       <p id="welcomeCopy" class="welcome-copy">
         Írd be a neved, és a Habit Tracker személyre szabottan fog köszönteni.
@@ -258,13 +214,12 @@
     </div>
   </div>
 
-  <div class="site-credit">Made by: Fejes Dominik - 2026</div>
+  <div class="site-credit"><span>Fejes Dominik · 2026</span><span id="lastUpdate"></span></div>
 
   <div id="calendarEventModal" class="welcome-modal" aria-hidden="true">
     <div class="welcome-card event-modal-card" role="dialog" aria-modal="true" aria-labelledby="calendarEventModalTitle">
       <div class="panel-heading">
         <div>
-          <p id="eventModalKicker" class="panel-kicker">Program részletei</p>
           <h2 id="calendarEventModalTitle">Esemény</h2>
         </div>
         <div class="backup-actions">
@@ -293,34 +248,6 @@
       </div>
     </div>
   </div>
-
-  <template id="habitCardTemplate">
-    <article class="habit-card">
-      <div class="habit-accent"></div>
-      <div class="habit-main">
-        <div class="habit-header">
-          <div>
-            <h3 class="habit-title"></h3>
-            <p class="habit-reason"></p>
-          </div>
-          <button class="delete-button" type="button" aria-label="Szokás törlése">Törlés</button>
-        </div>
-
-        <div class="habit-meta">
-          <span class="habit-frequency"></span>
-          <span class="habit-streak"></span>
-          <span class="habit-progress"></span>
-        </div>
-
-        <div class="habit-week-label">Heti jelölés: válaszd ki a napot</div>
-        <div class="habit-week"></div>
-
-        <div class="habit-actions">
-          <button class="toggle-button" type="button"></button>
-        </div>
-      </div>
-    </article>
-  </template>
 
   <script src="app.js"></script>
 </body>
