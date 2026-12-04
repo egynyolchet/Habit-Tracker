@@ -605,14 +605,6 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
   font-size: 0.6875rem;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-}
 
 /* ---- responsive ---- */
 @media (max-width: 900px) {

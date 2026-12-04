@@ -56,12 +56,10 @@ const TRANSLATIONS = {
     notes: "Megjegyzés",
     saveEvent: "Esemény mentése",
     cancelEdit: "Szerkesztés megszakítása",
-    firstLaunch: "Első indítás",
     whatCallYou: "Hogy szólíthatlak?",
     welcomeCopy: "A név csak ezen az eszközön tárolódik.",
     yourName: "Neved",
     letsStart: "Kezdjük",
-    eventDetails: "Program részletei",
     edit: "Szerkesztés",
     delete: "Törlés",
     close: "Bezárás",
@@ -81,7 +79,6 @@ const TRANSLATIONS = {
     emptyWeekly: "Itt jelenik meg a heti áttekintés, amint lesznek követett szokásaid.",
     noMarks: "Nincs jelölés",
     friend: "Barátom",
-    profile: "Profil",
     profileCopy: "Itt bármikor átírhatod, hogyan szólítson meg az app. A többi adatod megmarad.",
     saveName: "Név mentése",
     exportSuccess: "Az adatok exportálása sikerült.",
@@ -154,12 +151,10 @@ const TRANSLATIONS = {
     notes: "Notes",
     saveEvent: "Save event",
     cancelEdit: "Cancel editing",
-    firstLaunch: "First launch",
     whatCallYou: "What should I call you?",
     welcomeCopy: "Stored on this device only.",
     yourName: "Your name",
     letsStart: "Let's start",
-    eventDetails: "Program details",
     edit: "Edit",
     delete: "Delete",
     close: "Close",
@@ -179,7 +174,6 @@ const TRANSLATIONS = {
     emptyWeekly: "Your weekly overview will appear here once you start tracking habits.",
     noMarks: "No entries",
     friend: "Friend",
-    profile: "Profile",
     profileCopy: "You can change how the app addresses you at any time. Your other data will stay intact.",
     saveName: "Save name",
     exportSuccess: "Data export completed successfully.",
@@ -252,12 +246,10 @@ const TRANSLATIONS = {
     notes: "Notatka",
     saveEvent: "Zapisz wydarzenie",
     cancelEdit: "Anuluj edycję",
-    firstLaunch: "Pierwsze uruchomienie",
     whatCallYou: "Jak mam się do Ciebie zwracać?",
     welcomeCopy: "Zapisane tylko na tym urządzeniu.",
     yourName: "Twoje imię",
     letsStart: "Zaczynajmy",
-    eventDetails: "Szczegóły programu",
     edit: "Edytuj",
     delete: "Usuń",
     close: "Zamknij",
@@ -277,7 +269,6 @@ const TRANSLATIONS = {
     emptyWeekly: "Tutaj pojawi się tygodniowy przegląd, gdy zaczniesz śledzić nawyki.",
     noMarks: "Brak wpisów",
     friend: "Przyjacielu",
-    profile: "Profil",
     profileCopy: "Tutaj możesz zmienić sposób, w jaki aplikacja się do Ciebie zwraca. Pozostałe dane zostaną zachowane.",
     saveName: "Zapisz imię",
     exportSuccess: "Eksport danych zakończony powodzeniem.",
@@ -350,12 +341,10 @@ const TRANSLATIONS = {
     notes: "Notiz",
     saveEvent: "Ereignis speichern",
     cancelEdit: "Bearbeitung abbrechen",
-    firstLaunch: "Erster Start",
     whatCallYou: "Wie soll ich dich nennen?",
     welcomeCopy: "Wird nur auf diesem Gerät gespeichert.",
     yourName: "Dein Name",
     letsStart: "Los geht's",
-    eventDetails: "Programmdetails",
     edit: "Bearbeiten",
     delete: "Löschen",
     close: "Schließen",
@@ -375,7 +364,6 @@ const TRANSLATIONS = {
     emptyWeekly: "Hier erscheint dein Wochenüberblick, sobald du Gewohnheiten verfolgst.",
     noMarks: "Keine Einträge",
     friend: "Freund",
-    profile: "Profil",
     profileCopy: "Hier kannst du jederzeit ändern, wie dich die App anspricht. Deine übrigen Daten bleiben erhalten.",
     saveName: "Name speichern",
     exportSuccess: "Daten erfolgreich exportiert.",
@@ -1113,12 +1101,10 @@ function applyLanguage() {
   setText("calendarEventNotesLabel", t("notes"));
   setText("calendarEventSubmitButton", state.editingCalendarEventId ? t("edit") : t("saveEvent"));
   setText("cancelCalendarEditButton", t("cancelEdit"));
-  setText("welcomeKicker", state.isEditingProfile ? t("profile") : t("firstLaunch"));
   setText("welcomeTitle", t("whatCallYou"));
   setText("welcomeCopy", state.isEditingProfile ? t("profileCopy") : t("welcomeCopy"));
   setText("welcomeNameLabel", t("yourName"));
   setText("welcomeSubmitButton", state.isEditingProfile ? t("saveName") : t("letsStart"));
-  setText("eventModalKicker", t("eventDetails"));
   setText("editCalendarEventButton", t("edit"));
   setText("deleteCalendarEventButton", t("delete"));
   setText("closeCalendarEventModalButton", t("close"));
@@ -1189,7 +1175,6 @@ function updateGreeting() {
 
 function openWelcomeModal() {
   state.isEditingProfile = false;
-  setText("welcomeKicker", t("firstLaunch"));
   setText("welcomeCopy", t("welcomeCopy"));
   setText("welcomeSubmitButton", t("letsStart"));
   welcomeNameInput.value = "";
@@ -1215,7 +1200,6 @@ function closeWelcomeModal() {
 
 function openProfileEditor() {
   state.isEditingProfile = true;
-  setText("welcomeKicker", t("profile"));
   setText("welcomeCopy", t("profileCopy"));
   setText("welcomeSubmitButton", t("saveName"));
   welcomeNameInput.value = loadUserName();
