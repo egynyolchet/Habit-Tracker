@@ -3,6 +3,7 @@ const CALENDAR_EVENTS_KEY = "personal-habit-tracker-calendar-events-v1";
 const THEME_KEY = "personal-habit-tracker-theme";
 const LANGUAGE_KEY = "personal-habit-tracker-language";
 const USERNAME_KEY = "personal-habit-tracker-username";
+const UPDATED_KEY = "personal-habit-tracker-updated";
 const LOCALES = {
   hu: "hu-HU",
   en: "en-US",
@@ -444,6 +445,7 @@ const weeklyOverview = document.getElementById("weeklyOverview");
 const todayLabel = document.getElementById("todayLabel");
 const focusSummary = document.getElementById("focusSummary");
 const weekRange = document.getElementById("weekRange");
+const lastUpdate = document.getElementById("lastUpdate");
 const resetSamplesButton = document.getElementById("resetSamplesButton");
 const habitFrequencyInput = document.getElementById("habitFrequency");
 const habitTargetInput = document.getElementById("habitTarget");
@@ -550,6 +552,7 @@ function initialize() {
     openWelcomeModal();
   }
 
+  renderLastUpdate();
   render();
 }
 
@@ -690,6 +693,8 @@ function handleLedgerClick(event) {
   const cell = event.target.closest("[data-habit]");
   if (cell) {
     toggleCompletion(cell.dataset.habit, cell.dataset.date);
+    // render() rebuilt the cells; put keyboard focus back on the one just toggled
+    habitsList.querySelector(`[data-habit="${CSS.escape(cell.dataset.habit)}"][data-date="${cell.dataset.date}"]`)?.focus();
     return;
   }
 
@@ -844,8 +849,8 @@ function renderCalendar() {
           <button
             class="calendar-pill ${item.kind === "habit" ? "is-habit" : ""} ${item.kind === "event" ? "is-clickable" : ""}"
             type="button"
-            style="--c:${item.color}"
-            ${item.kind === "event" ? `data-event-id="${item.id}"` : "disabled"}
+            style="--c:${esc(item.color)}"
+            ${item.kind === "event" ? `data-event-id="${esc(item.id)}"` : "disabled"}
           >${esc(item.name)}</button>
         `).join("")
       : "";
@@ -971,7 +976,10 @@ function loadHabits() {
     }
 
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : structuredClone(sampleHabits);
+    // Only colors are checked here: sanitizeHabits calls t(), which needs `state`, not built yet.
+    return Array.isArray(parsed)
+      ? parsed.map((habit) => ({ ...habit, color: safeColor(habit?.color, "#f97316") }))
+      : structuredClone(sampleHabits);
   } catch {
     return structuredClone(sampleHabits);
   }
@@ -993,10 +1001,27 @@ function loadCalendarEvents() {
 
 function persistHabits() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.habits));
+  stampUpdate();
 }
 
 function persistCalendarEvents() {
   localStorage.setItem(CALENDAR_EVENTS_KEY, JSON.stringify(state.calendarEvents));
+  stampUpdate();
+}
+
+// Time of the last saved change to habits or events, shown bottom right.
+function stampUpdate() {
+  localStorage.setItem(UPDATED_KEY, new Date().toISOString());
+  renderLastUpdate();
+}
+
+function renderLastUpdate() {
+  const stored = localStorage.getItem(UPDATED_KEY);
+  const date = stored ? new Date(stored) : null;
+  const pad = (n) => String(n).padStart(2, "0");
+  lastUpdate.textContent = date && !Number.isNaN(date.getTime())
+    ? `Last Update: ${date.getFullYear()}:${pad(date.getMonth() + 1)}:${pad(date.getDate())} - ${pad(date.getHours())}:${pad(date.getMinutes())}`
+    : "";
 }
 
 function loadTheme() {
@@ -1278,6 +1303,11 @@ async function handleImportData(event) {
   }
 }
 
+// Colors end up in style attributes, so only plain #rrggbb is accepted.
+function safeColor(value, fallback) {
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+}
+
 function sanitizeHabits(habits) {
   return habits
     .filter((habit) => habit && typeof habit.name === "string")
@@ -1287,7 +1317,7 @@ function sanitizeHabits(habits) {
       reason: typeof habit.reason === "string" ? habit.reason.trim() : "",
       frequency: habit.frequency === "weekly" ? "weekly" : "daily",
       target: clampTarget(habit.frequency === "weekly" ? Number(habit.target) || 1 : 7),
-      color: typeof habit.color === "string" && habit.color ? habit.color : "#f97316",
+      color: safeColor(habit.color, "#f97316"),
       completions: Array.isArray(habit.completions)
         ? habit.completions.filter((entry) => typeof entry === "string")
         : [],
@@ -1593,7 +1623,7 @@ function sanitizeCalendarEvents(events) {
       startTime: typeof event.startTime === "string" ? event.startTime : "",
       endTime: typeof event.endTime === "string" ? event.endTime : "",
       notes: typeof event.notes === "string" ? event.notes.trim() : "",
-      color: typeof event.color === "string" && event.color ? event.color : randomCalendarColor(event.name || "event"),
+      color: safeColor(event.color, randomCalendarColor(event.name || "event")),
       source: event.source === "import" ? "import" : "manual"
     }));
 }
