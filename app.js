@@ -1,7 +1,6 @@
 ﻿const STORAGE_KEY = "personal-habit-tracker-v1";
 const CALENDAR_EVENTS_KEY = "personal-habit-tracker-calendar-events-v1";
 const THEME_KEY = "personal-habit-tracker-theme";
-const SCHEME_KEY = "personal-habit-tracker-scheme";
 const LANGUAGE_KEY = "personal-habit-tracker-language";
 const USERNAME_KEY = "personal-habit-tracker-username";
 const LOCALES = {
@@ -13,18 +12,13 @@ const LOCALES = {
 const TRANSLATIONS = {
   hu: {
     title: "Szokáskövető",
-    eyebrow: "Terv követő v0.0.1",
     language: "Nyelv",
     editProfile: "Név módosítása",
-    heroCopy: "Kövesd, ami számít és nézd át a hetedet felesleges bonyodalmak nélkül.",
     light: "Világos",
     dark: "Sötét",
-    scheme: "Oldal séma",
-    today: "Ma",
     overview: "Áttekintés",
     calendar: "Naptár",
     addGoal: "Új cél",
-    addEvent: "Adj hozzá egy eseményt!",
     habitName: "Szokás neve",
     habitReason: "Miért fontos?",
     frequency: "Ritmus",
@@ -42,7 +36,6 @@ const TRANSLATIONS = {
     weeklyView: "Heti nézet",
     yourHabits: "Szokásaid",
     loadSamples: "Minta betöltése",
-    momentum: "Lendület",
     weeklyOverview: "Heti áttekintés",
     monthlyView: "Havi nézet",
     prev: "Előző",
@@ -64,7 +57,7 @@ const TRANSLATIONS = {
     cancelEdit: "Szerkesztés megszakítása",
     firstLaunch: "Első indítás",
     whatCallYou: "Hogy szólíthatlak?",
-    welcomeCopy: "Írd be a neved, és a Habit Tracker személyre szabottan fog köszönteni.",
+    welcomeCopy: "A név csak ezen az eszközön tárolódik.",
     yourName: "Neved",
     letsStart: "Kezdjük",
     eventDetails: "Program részletei",
@@ -76,29 +69,15 @@ const TRANSLATIONS = {
     source: "Forrás",
     noteEmpty: "Nincs megjegyzés.",
     habitDeletedAria: "Szokás törlése",
-    weekSelect: "Heti jelölés: válaszd ki a napot",
-    todayDone: "Ma {done} / {total} szokás van kipipálva",
-    todayEmpty: "Add hozzá az első szokásodat, és indulhat a lendület",
     statToday: "Mai teljesítmény",
-    statTodayDetail: "Gyors állapotkép a mai napról",
-    statNoHabit: "Még nincs szokás",
     statBest: "Legjobb jelenlegi sorozat",
-    statBestDetail: "Ez most a legerősebb ritmusod",
     statThirty: "Elmúlt 30 napos teljesítmény",
-    statThirtyDetail: "Átlagos teljesítési arány minden szokásnál",
     statWeeklyWins: "Heti sikerek",
-    statWeeklyWinsDetail: "Ennyi szokás halad jól ezen a héten",
-    emptyHabits: "Itt még nincs semmi. Adj hozzá egy szokást fent, és a követő helyben, a böngésződben menti az adatokat.",
+    emptyHabits: "Nincs még szokás. Add hozzá az elsőt az űrlapon.",
     noReason: "Még nincs megjegyzés",
     dailyHabit: "Napi szokás",
     streak: "{count} napos sorozat",
-    progressWeek: "{done}/{target} ezen a héten",
-    dayDone: "KÉSZ",
-    dayOpen: "NYITOTT",
-    todayReady: "Mai nap kész",
-    quickCheck: "Mai nap gyors pipálása",
     emptyWeekly: "Itt jelenik meg a heti áttekintés, amint lesznek követett szokásaid.",
-    completedWeek: "{done} / {target} teljesítve ezen a héten",
     noMarks: "Nincs jelölés",
     friend: "Barátom",
     profile: "Profil",
@@ -128,22 +107,16 @@ const TRANSLATIONS = {
     exampleReason: "Egyenletesebbé teszi az energiaszintemet",
     exampleEvent: "Például: Edzés",
     exampleNotes: "Rövid leírás vagy helyszín",
-    unknownAuthor: "Ismeretlen"
   },
   en: {
     title: "Habit Tracker",
-    eyebrow: "Plan tracker v0.0.1",
     language: "Language",
     editProfile: "Edit name",
-    heroCopy: "Track what matters and review your week without unnecessary complications.",
     light: "Light",
     dark: "Dark",
-    scheme: "Page theme",
-    today: "Today",
     overview: "Overview",
     calendar: "Calendar",
     addGoal: "New goal",
-    addEvent: "Add an event!",
     habitName: "Habit name",
     habitReason: "Why is it important?",
     frequency: "Rhythm",
@@ -161,7 +134,6 @@ const TRANSLATIONS = {
     weeklyView: "Weekly view",
     yourHabits: "Your habits",
     loadSamples: "Load samples",
-    momentum: "Momentum",
     weeklyOverview: "Weekly overview",
     monthlyView: "Monthly view",
     prev: "Previous",
@@ -183,7 +155,7 @@ const TRANSLATIONS = {
     cancelEdit: "Cancel editing",
     firstLaunch: "First launch",
     whatCallYou: "What should I call you?",
-    welcomeCopy: "Enter your name and Habit Tracker will greet you personally.",
+    welcomeCopy: "Stored on this device only.",
     yourName: "Your name",
     letsStart: "Let's start",
     eventDetails: "Program details",
@@ -195,29 +167,15 @@ const TRANSLATIONS = {
     source: "Source",
     noteEmpty: "No notes.",
     habitDeletedAria: "Delete habit",
-    weekSelect: "Weekly check: choose the day",
-    todayDone: "Today {done} / {total} habits are checked off",
-    todayEmpty: "Add your first habit and build momentum",
     statToday: "Today's completion",
-    statTodayDetail: "Quick snapshot of today",
-    statNoHabit: "No habits yet",
     statBest: "Best current streak",
-    statBestDetail: "This is your strongest rhythm right now",
     statThirty: "Last 30 days performance",
-    statThirtyDetail: "Average completion rate across habits",
     statWeeklyWins: "Weekly wins",
-    statWeeklyWinsDetail: "Habits progressing well this week",
-    emptyHabits: "There is nothing here yet. Add a habit above and the tracker will save everything locally in your browser.",
+    emptyHabits: "No habits yet. Add one using the form.",
     noReason: "No note yet",
     dailyHabit: "Daily habit",
     streak: "{count}-day streak",
-    progressWeek: "{done}/{target} this week",
-    dayDone: "DONE",
-    dayOpen: "OPEN",
-    todayReady: "Today done",
-    quickCheck: "Quick check for today",
     emptyWeekly: "Your weekly overview will appear here once you start tracking habits.",
-    completedWeek: "{done} / {target} completed this week",
     noMarks: "No entries",
     friend: "Friend",
     profile: "Profile",
@@ -247,22 +205,16 @@ const TRANSLATIONS = {
     exampleReason: "It balances my energy levels",
     exampleEvent: "For example: Workout",
     exampleNotes: "Short description or location",
-    unknownAuthor: "Unknown"
   },
   pl: {
     title: "Śledzik nawyków",
-    eyebrow: "Planer v0.0.1",
     language: "Język",
     editProfile: "Zmień imię",
-    heroCopy: "Śledź to, co ważne, i przeglądaj swój tydzień bez zbędnych komplikacji.",
     light: "Jasny",
     dark: "Ciemny",
-    scheme: "Motyw strony",
-    today: "Dziś",
     overview: "Przegląd",
     calendar: "Kalendarz",
     addGoal: "Nowy cel",
-    addEvent: "Dodaj wydarzenie!",
     habitName: "Nazwa nawyku",
     habitReason: "Dlaczego to ważne?",
     frequency: "Rytm",
@@ -280,7 +232,6 @@ const TRANSLATIONS = {
     weeklyView: "Widok tygodniowy",
     yourHabits: "Twoje nawyki",
     loadSamples: "Wczytaj przykłady",
-    momentum: "Tempo",
     weeklyOverview: "Przegląd tygodnia",
     monthlyView: "Widok miesięczny",
     prev: "Poprzedni",
@@ -302,7 +253,7 @@ const TRANSLATIONS = {
     cancelEdit: "Anuluj edycję",
     firstLaunch: "Pierwsze uruchomienie",
     whatCallYou: "Jak mam się do Ciebie zwracać?",
-    welcomeCopy: "Wpisz swoje imię, a Habit Tracker będzie witał Cię osobiście.",
+    welcomeCopy: "Zapisane tylko na tym urządzeniu.",
     yourName: "Twoje imię",
     letsStart: "Zaczynajmy",
     eventDetails: "Szczegóły programu",
@@ -314,29 +265,15 @@ const TRANSLATIONS = {
     source: "Źródło",
     noteEmpty: "Brak notatki.",
     habitDeletedAria: "Usuń nawyk",
-    weekSelect: "Tygodniowe oznaczanie: wybierz dzień",
-    todayDone: "Dziś zaznaczono {done} / {total} nawyków",
-    todayEmpty: "Dodaj pierwszy nawyk i zacznij budować tempo",
     statToday: "Dzisiejsze wykonanie",
-    statTodayDetail: "Szybki podgląd dzisiejszego dnia",
-    statNoHabit: "Brak nawyków",
     statBest: "Najlepsza obecna seria",
-    statBestDetail: "To teraz Twój najmocniejszy rytm",
     statThirty: "Wynik z ostatnich 30 dni",
-    statThirtyDetail: "Średni poziom realizacji wszystkich nawyków",
     statWeeklyWins: "Tygodniowe sukcesy",
-    statWeeklyWinsDetail: "Tyle nawyków idzie dobrze w tym tygodniu",
-    emptyHabits: "Jeszcze nic tu nie ma. Dodaj nawyk powyżej, a aplikacja zapisze dane lokalnie w przeglądarce.",
+    emptyHabits: "Brak nawyków. Dodaj pierwszy w formularzu.",
     noReason: "Brak notatki",
     dailyHabit: "Codzienny nawyk",
     streak: "Seria {count} dni",
-    progressWeek: "{done}/{target} w tym tygodniu",
-    dayDone: "GOTOWE",
-    dayOpen: "OTWARTE",
-    todayReady: "Dziś gotowe",
-    quickCheck: "Szybkie odhaczenie dzisiaj",
     emptyWeekly: "Tutaj pojawi się tygodniowy przegląd, gdy zaczniesz śledzić nawyki.",
-    completedWeek: "{done} / {target} ukończono w tym tygodniu",
     noMarks: "Brak wpisów",
     friend: "Przyjacielu",
     profile: "Profil",
@@ -366,22 +303,16 @@ const TRANSLATIONS = {
     exampleReason: "Wyrównuje mój poziom energii",
     exampleEvent: "Na przykład: Trening",
     exampleNotes: "Krótki opis lub lokalizacja",
-    unknownAuthor: "Nieznany"
   },
   de: {
     title: "Gewohnheitstracker",
-    eyebrow: "Plan-Tracker v0.0.1",
     language: "Sprache",
     editProfile: "Name ändern",
-    heroCopy: "Behalte im Blick, was zählt, und sieh dir deine Woche ohne unnötige Umwege an.",
     light: "Hell",
     dark: "Dunkel",
-    scheme: "Seitenschema",
-    today: "Heute",
     overview: "Übersicht",
     calendar: "Kalender",
     addGoal: "Neues Ziel",
-    addEvent: "Ereignis hinzufügen!",
     habitName: "Name der Gewohnheit",
     habitReason: "Warum ist das wichtig?",
     frequency: "Rhythmus",
@@ -399,7 +330,6 @@ const TRANSLATIONS = {
     weeklyView: "Wochenansicht",
     yourHabits: "Deine Gewohnheiten",
     loadSamples: "Beispiele laden",
-    momentum: "Momentum",
     weeklyOverview: "Wochenüberblick",
     monthlyView: "Monatsansicht",
     prev: "Zurück",
@@ -421,7 +351,7 @@ const TRANSLATIONS = {
     cancelEdit: "Bearbeitung abbrechen",
     firstLaunch: "Erster Start",
     whatCallYou: "Wie soll ich dich nennen?",
-    welcomeCopy: "Gib deinen Namen ein und Habit Tracker begrüßt dich persönlich.",
+    welcomeCopy: "Wird nur auf diesem Gerät gespeichert.",
     yourName: "Dein Name",
     letsStart: "Los geht's",
     eventDetails: "Programmdetails",
@@ -433,29 +363,15 @@ const TRANSLATIONS = {
     source: "Quelle",
     noteEmpty: "Keine Notiz.",
     habitDeletedAria: "Gewohnheit löschen",
-    weekSelect: "Wöchentliche Markierung: Wähle den Tag",
-    todayDone: "Heute sind {done} / {total} Gewohnheiten abgehakt",
-    todayEmpty: "Füge deine erste Gewohnheit hinzu und starte den Schwung",
     statToday: "Heutige Erfüllung",
-    statTodayDetail: "Schneller Überblick über heute",
-    statNoHabit: "Noch keine Gewohnheiten",
     statBest: "Beste aktuelle Serie",
-    statBestDetail: "Das ist im Moment dein stärkster Rhythmus",
     statThirty: "Leistung der letzten 30 Tage",
-    statThirtyDetail: "Durchschnittliche Erfüllungsrate über alle Gewohnheiten",
     statWeeklyWins: "Wochenerfolge",
-    statWeeklyWinsDetail: "So viele Gewohnheiten laufen diese Woche gut",
-    emptyHabits: "Hier ist noch nichts. Füge oben eine Gewohnheit hinzu, und der Tracker speichert alles lokal in deinem Browser.",
+    emptyHabits: "Noch keine Gewohnheiten. Lege die erste im Formular an.",
     noReason: "Noch keine Notiz",
     dailyHabit: "Tägliche Gewohnheit",
     streak: "{count}-Tage-Serie",
-    progressWeek: "{done}/{target} diese Woche",
-    dayDone: "FERTIG",
-    dayOpen: "OFFEN",
-    todayReady: "Heute erledigt",
-    quickCheck: "Heute schnell abhaken",
     emptyWeekly: "Hier erscheint dein Wochenüberblick, sobald du Gewohnheiten verfolgst.",
-    completedWeek: "{done} / {target} diese Woche erfüllt",
     noMarks: "Keine Einträge",
     friend: "Freund",
     profile: "Profil",
@@ -485,228 +401,8 @@ const TRANSLATIONS = {
     exampleReason: "Es gleicht mein Energielevel aus",
     exampleEvent: "Zum Beispiel: Training",
     exampleNotes: "Kurze Beschreibung oder Ort",
-    unknownAuthor: "Unbekannt"
   }
 };
-const DAILY_QUOTES = [
-  {
-    quote: {
-      hu: "Nem számít, milyen lassan haladsz, amíg nem állsz meg.",
-      en: "It does not matter how slowly you go as long as you do not stop.",
-      pl: "Nie ma znaczenia, jak wolno idziesz, dopóki się nie zatrzymujesz.",
-      de: "Es spielt keine Rolle, wie langsam du gehst, solange du nicht stehen bleibst."
-    },
-    author: "Konfuciusz"
-  },
-  {
-    quote: {
-      hu: "Higgy benne, hogy képes vagy rá, és már félig meg is érkeztél.",
-      en: "Believe you can and you're halfway there.",
-      pl: "Uwierz, że możesz, a jesteś już w połowie drogi.",
-      de: "Glaube daran, dass du es kannst, und du bist schon halb dort."
-    },
-    author: "Theodore Roosevelt"
-  },
-  {
-    quote: {
-      hu: "A nagyszerű munka egyetlen útja az, ha szereted, amit csinálsz.",
-      en: "The only way to do great work is to love what you do.",
-      pl: "Jedynym sposobem, by wykonywać świetną pracę, jest kochać to, co robisz.",
-      de: "Der einzige Weg, großartige Arbeit zu leisten, ist, zu lieben, was du tust."
-    },
-    author: "Steve Jobs"
-  },
-  {
-    quote: {
-      hu: "A cselekvés megszünteti a kételyt.",
-      en: "Action eliminates doubt.",
-      pl: "Działanie eliminuje wątpliwości.",
-      de: "Handeln beseitigt Zweifel."
-    },
-    author: "Nashid Sharrief"
-  },
-  {
-    quote: {
-      hu: "Ha elfáradsz, tanulj meg pihenni, ne feladni.",
-      en: "If you get tired, learn to rest, not to quit.",
-      pl: "Jeśli się zmęczysz, naucz się odpoczywać, a nie poddawać.",
-      de: "Wenn du müde wirst, lerne dich auszuruhen, nicht aufzugeben."
-    },
-    author: "Banksy"
-  },
-  {
-    quote: {
-      hu: "Nem kell látnod az egész lépcsőt, csak tedd meg az első lépést.",
-      en: "You don't have to see the whole staircase, just take the first step.",
-      pl: "Nie musisz widzieć całych schodów, po prostu zrób pierwszy krok.",
-      de: "Du musst nicht die ganze Treppe sehen, mach einfach den ersten Schritt."
-    },
-    author: "Martin Luther King"
-  },
-  {
-    quote: {
-      hu: "Minden, amire valaha vágytál, a félelmen túl vár rád.",
-      en: "Everything you've ever wanted is on the other side of fear.",
-      pl: "Wszystko, czego kiedykolwiek pragnąłeś, znajduje się po drugiej stronie strachu.",
-      de: "Alles, was du dir je gewünscht hast, liegt auf der anderen Seite der Angst."
-    },
-    author: "George Addair"
-  },
-  {
-    quote: {
-      hu: "A siker nem végleges, a kudarc nem végzetes: a folytatáshoz szükséges bátorság az, ami igazán számít.",
-      en: "Success is not final, failure is not fatal: it is the courage to continue that counts.",
-      pl: "Sukces nie jest ostateczny, porażka nie jest śmiertelna: liczy się odwaga, by iść dalej.",
-      de: "Erfolg ist nicht endgültig, Scheitern ist nicht fatal: Es ist der Mut weiterzumachen, der zählt."
-    },
-    author: "Winston Churchill"
-  },
-  {
-    quote: {
-      hu: "Tedd meg, amit tudsz, azzal amid van, ott ahol vagy.",
-      en: "Do what you can, with what you have, where you are.",
-      pl: "Rób, co możesz, z tym, co masz, tam, gdzie jesteś.",
-      de: "Tu, was du kannst, mit dem, was du hast, dort, wo du bist."
-    },
-    author: "Theodore Roosevelt"
-  },
-  {
-    quote: {
-      hu: "Tedd minden napodat a saját mesterműveddé.",
-      en: "Make each day your masterpiece.",
-      pl: "Uczyń każdy dzień swoim arcydziełem.",
-      de: "Mach jeden Tag zu deinem Meisterwerk."
-    },
-    author: "John Wooden"
-  },
-  {
-    quote: {
-      hu: "A jövő attól függ, mit teszel ma.",
-      en: "The future depends on what you do today.",
-      pl: "Przyszłość zależy od tego, co robisz dzisiaj.",
-      de: "Die Zukunft hängt davon ab, was du heute tust."
-    },
-    author: "Mahatma Gandhi"
-  },
-  {
-    quote: {
-      hu: "A szokásaid alakítják a jövődet, jóval azelőtt, hogy észrevennéd.",
-      en: "Your habits shape your future long before you notice it.",
-      pl: "Twoje nawyki kształtują twoją przyszłość na długo, zanim to zauważysz.",
-      de: "Deine Gewohnheiten formen deine Zukunft lange bevor du es bemerkst."
-    },
-    author: "Ismeretlen"
-  },
-  {
-    quote: {
-      hu: "A fegyelem az a híd, ami összeköti a célokat az eredményekkel.",
-      en: "Discipline is the bridge between goals and results.",
-      pl: "Dyscyplina jest mostem między celami a wynikami.",
-      de: "Disziplin ist die Brücke zwischen Zielen und Ergebnissen."
-    },
-    author: "Jim Rohn"
-  },
-  {
-    quote: {
-      hu: "Ne várj a tökéletes pillanatra, ragadd meg ezt a pillanatot, és tedd tökéletessé.",
-      en: "Don't wait for the perfect moment, take this moment and make it perfect.",
-      pl: "Nie czekaj na idealny moment, wykorzystaj ten moment i uczyń go idealnym.",
-      de: "Warte nicht auf den perfekten Moment, nimm diesen Moment und mach ihn perfekt."
-    },
-    author: "Zoey Sayward"
-  },
-  {
-    quote: {
-      hu: "A siker az apró erőfeszítések összege, amelyeket nap mint nap megismételsz.",
-      en: "Success is the sum of small efforts repeated day in and day out.",
-      pl: "Sukces jest sumą małych wysiłków powtarzanych dzień po dniu.",
-      de: "Erfolg ist die Summe kleiner Anstrengungen, die Tag für Tag wiederholt werden."
-    },
-    author: "Robert Collier"
-  },
-  {
-    quote: {
-      hu: "A kitartás nem hosszú verseny, hanem sok rövid verseny egymás után.",
-      en: "Perseverance is not one long race; it is many short races one after another.",
-      pl: "Wytrwałość to nie jeden długi bieg, lecz wiele krótkich biegów jeden po drugim.",
-      de: "Ausdauer ist kein einziges langes Rennen, sondern viele kurze Rennen nacheinander."
-    },
-    author: "Walter Elliot"
-  },
-  {
-    quote: {
-      hu: "Légy erősebb a kifogásaidnál.",
-      en: "Be stronger than your excuses.",
-      pl: "Bądź silniejszy niż swoje wymówki.",
-      de: "Sei stärker als deine Ausreden."
-    },
-    author: "Ismeretlen"
-  },
-  {
-    quote: {
-      hu: "A kezdet mindig nehezebb, mint a folytatás.",
-      en: "The beginning is always harder than the continuation.",
-      pl: "Początek jest zawsze trudniejszy niż kontynuacja.",
-      de: "Der Anfang ist immer schwerer als das Weitermachen."
-    },
-    author: "Ismeretlen"
-  },
-  {
-    quote: {
-      hu: "Nem az motiváció tart életben, hanem a rendszer, amit felépítesz.",
-      en: "It is not motivation that keeps you going, but the system you build.",
-      pl: "To nie motywacja cię napędza, lecz system, który budujesz.",
-      de: "Nicht Motivation hält dich am Laufen, sondern das System, das du aufbaust."
-    },
-    author: "Ismeretlen"
-  },
-  {
-    quote: {
-      hu: "Minden szakértő valaha kezdő volt.",
-      en: "Every expert was once a beginner.",
-      pl: "Każdy ekspert był kiedyś początkującym.",
-      de: "Jeder Experte war einmal Anfänger."
-    },
-    author: "Helen Hayes"
-  },
-  {
-    quote: {
-      hu: "A következetesség többet ér, mint az alkalmi lelkesedés.",
-      en: "Consistency is worth more than occasional enthusiasm.",
-      pl: "Konsekwencja jest więcej warta niż okazjonalny zapał.",
-      de: "Beständigkeit ist mehr wert als gelegentliche Begeisterung."
-    },
-    author: "Ismeretlen"
-  },
-  {
-    quote: {
-      hu: "Egy év múlva hálás leszel magadnak azért, hogy ma nem adtad fel.",
-      en: "A year from now you will be grateful that you did not give up today.",
-      pl: "Za rok będziesz sobie wdzięczny, że dziś się nie poddałeś.",
-      de: "In einem Jahr wirst du dir dankbar sein, dass du heute nicht aufgegeben hast."
-    },
-    author: "Ismeretlen"
-  },
-  {
-    quote: {
-      hu: "A célokhoz vezető út a napi döntéseidben rejlik.",
-      en: "The path to your goals lies in your daily decisions.",
-      pl: "Droga do twoich celów kryje się w twoich codziennych decyzjach.",
-      de: "Der Weg zu deinen Zielen liegt in deinen täglichen Entscheidungen."
-    },
-    author: "Ismeretlen"
-  },
-  {
-    quote: {
-      hu: "Nem kell jobbnak lenned mindenkinél, csak jobbnak, mint tegnap voltál.",
-      en: "You do not need to be better than everyone else, only better than you were yesterday.",
-      pl: "Nie musisz być lepszy od wszystkich, tylko lepszy niż byłeś wczoraj.",
-      de: "Du musst nicht besser sein als alle anderen, nur besser als du gestern warst."
-    },
-    author: "Ismeretlen"
-  }
-];
-
 const sampleHabits = [
   {
     id: crypto.randomUUID(),
@@ -734,7 +430,6 @@ const state = {
   habits: loadHabits(),
   calendarEvents: loadCalendarEvents(),
   theme: loadTheme(),
-  scheme: loadScheme(),
   language: loadLanguage(),
   activeView: "overview",
   calendarDate: startOfMonth(new Date()),
@@ -747,12 +442,9 @@ const habitsList = document.getElementById("habitsList");
 const statsGrid = document.getElementById("statsGrid");
 const weeklyOverview = document.getElementById("weeklyOverview");
 const todayLabel = document.getElementById("todayLabel");
-const midnightCountdown = document.getElementById("midnightCountdown");
 const focusSummary = document.getElementById("focusSummary");
-const heroGreeting = document.getElementById("heroGreeting");
-const dailyQuote = document.getElementById("dailyQuote");
+const weekRange = document.getElementById("weekRange");
 const resetSamplesButton = document.getElementById("resetSamplesButton");
-const habitCardTemplate = document.getElementById("habitCardTemplate");
 const habitFrequencyInput = document.getElementById("habitFrequency");
 const habitTargetInput = document.getElementById("habitTarget");
 const habitColorInput = document.getElementById("habitColor");
@@ -795,7 +487,6 @@ const calendarWeekdays = document.getElementById("calendarWeekdays");
 const calendarGrid = document.getElementById("calendarGrid");
 const tabBar = document.querySelector(".tab-bar");
 const themeSwitch = document.querySelector(".theme-switch");
-const schemeSelect = document.getElementById("schemeSelect");
 const languageSelect = document.getElementById("languageSelect");
 const calendarEventModal = document.getElementById("calendarEventModal");
 const closeCalendarEventModalButton = document.getElementById("closeCalendarEventModalButton");
@@ -812,22 +503,18 @@ initialize();
 function initialize() {
   languageSelect.value = state.language;
   applyLanguage();
-  updateMidnightCountdown();
-  window.setInterval(updateMidnightCountdown, 1000);
 
   applyTheme(state.theme);
-  applyScheme(state.scheme);
   syncTargetInput();
   syncCalendarEventTimeInputs();
   seedCalendarEventForm();
   updateGreeting();
-  schemeSelect.value = state.scheme;
 
   habitForm.addEventListener("submit", handleCreateHabit);
+  habitsList.addEventListener("click", handleLedgerClick);
   habitFrequencyInput.addEventListener("change", syncTargetInput);
   lightModeButton.addEventListener("click", () => setTheme("light"));
   darkModeButton.addEventListener("click", () => setTheme("dark"));
-  schemeSelect.addEventListener("change", (event) => setScheme(event.target.value));
   languageSelect.addEventListener("change", (event) => setLanguage(event.target.value));
   welcomeForm.addEventListener("submit", handleWelcomeSubmit);
   editProfileButton.addEventListener("click", openProfileEditor);
@@ -899,6 +586,21 @@ function render() {
   renderCalendar();
 }
 
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (char) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
+  ));
+}
+
+function getShortWeekdayNames() {
+  const monday = startOfWeek(new Date());
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    return new Intl.DateTimeFormat(locale(), { weekday: "short" }).format(date);
+  });
+}
+
 function renderStats() {
   const totalHabits = state.habits.length;
   const completedToday = state.habits.filter((habit) => isCompleteOnDate(habit, todayKey())).length;
@@ -907,165 +609,116 @@ function renderStats() {
     ? 0
     : Math.round(state.habits.reduce((sum, habit) => sum + getThirtyDayRate(habit), 0) / totalHabits);
 
-  focusSummary.textContent = totalHabits
-    ? t("todayDone", { done: completedToday, total: totalHabits })
-    : t("todayEmpty");
+  const weekDates = getCurrentWeekDates();
+  focusSummary.textContent = `${completedToday}/${totalHabits}`;
+  weekRange.textContent = `${formatShortDate(weekDates[0])} – ${formatShortDate(weekDates[6])}`;
 
   const cards = [
-    {
-      label: t("statToday"),
-      value: `${completedToday}/${totalHabits || 0}`,
-      detail: totalHabits ? t("statTodayDetail") : t("statNoHabit")
-    },
-    {
-      label: t("statBest"),
-      value: formatStreakValue(bestStreak),
-      detail: t("statBestDetail")
-    },
-    {
-      label: t("statThirty"),
-      value: `${consistency}%`,
-      detail: t("statThirtyDetail")
-    },
-    {
-      label: t("statWeeklyWins"),
-      value: `${countWeeklyWins()}`,
-      detail: t("statWeeklyWinsDetail")
-    }
+    [t("statToday"), `${completedToday}/${totalHabits}`],
+    [t("statBest"), formatStreakValue(bestStreak)],
+    [t("statThirty"), `${consistency}%`],
+    [t("statWeeklyWins"), `${countWeeklyWins()}/${totalHabits}`]
   ];
 
-  statsGrid.innerHTML = cards.map((card) => `
-    <article class="stat-card">
-      <p class="stat-label">${card.label}</p>
-      <p class="stat-value">${card.value}</p>
-      <p class="stat-detail">${card.detail}</p>
-    </article>
+  statsGrid.innerHTML = cards.map(([label, value]) => `
+    <div class="stat">
+      <dt class="stat-label">${label}</dt>
+      <dd class="stat-value">${value}</dd>
+    </div>
   `).join("");
 }
 
 function renderHabits() {
-  habitsList.innerHTML = "";
-
   if (!state.habits.length) {
-    habitsList.innerHTML = `
-      <div class="empty-state">
-        ${t("emptyHabits")}
-      </div>
-    `;
+    habitsList.innerHTML = `<div class="empty-state">${t("emptyHabits")}</div>`;
     return;
   }
 
+  const today = todayKey();
   const weekDates = getCurrentWeekDates();
-  const weekdayNames = getWeekdayNames();
+  const shortNames = getShortWeekdayNames();
 
-  state.habits.forEach((habit) => {
-    const fragment = habitCardTemplate.content.cloneNode(true);
-    const article = fragment.querySelector(".habit-card");
-    const title = fragment.querySelector(".habit-title");
-    const reason = fragment.querySelector(".habit-reason");
-    const frequency = fragment.querySelector(".habit-frequency");
-    const streak = fragment.querySelector(".habit-streak");
-    const progress = fragment.querySelector(".habit-progress");
-    const weekLabel = fragment.querySelector(".habit-week-label");
-    const week = fragment.querySelector(".habit-week");
-    const toggleButton = fragment.querySelector(".toggle-button");
-    const deleteButton = fragment.querySelector(".delete-button");
+  const head = `
+    <div class="ledger-row ledger-head" aria-hidden="true">
+      <div class="cells">
+        ${weekDates.map((date, index) => `
+          <span class="head-day ${date === today ? "is-today" : ""}">${esc(shortNames[index])}<b>${date.slice(8)}</b></span>
+        `).join("")}
+      </div>
+    </div>
+  `;
 
-    weekLabel.textContent = t("weekSelect");
-    article.style.setProperty("--habit-color", habit.color);
-    title.textContent = habit.name;
-    reason.textContent = habit.reason || t("noReason");
-    frequency.textContent = habit.frequency === "daily"
-      ? t("dailyHabit")
-      : formatWeeklyFrequency(habit.target);
-    streak.textContent = t("streak", { count: getStreak(habit) });
-    progress.textContent = t("progressWeek", {
-      done: getWeeklyCompletions(habit),
-      target: getWeeklyTarget(habit)
-    });
+  const rows = state.habits.map((habit) => {
+    const doneToday = isCompleteOnDate(habit, today);
+    const meta = [
+      habit.frequency === "daily" ? t("dailyHabit") : formatWeeklyFrequency(habit.target),
+      habit.reason
+    ].filter(Boolean).map(esc).join(" · ");
 
-    week.innerHTML = "";
-
-    weekDates.forEach((date, index) => {
-      const button = document.createElement("button");
+    const cells = weekDates.map((date, index) => {
       const done = isCompleteOnDate(habit, date);
-      const isToday = date === todayKey();
-      const isFuture = date > todayKey();
+      const future = date > today;
+      return `<button type="button" class="day-cell${done ? " is-complete" : ""}${date === today ? " is-today" : ""}"
+        data-habit="${esc(habit.id)}" data-date="${date}" aria-pressed="${done}"
+        aria-label="${esc(habit.name)} – ${esc(shortNames[index])} ${formatShortDate(date)}"
+        ${future ? "disabled" : ""}>${done ? "✓" : ""}</button>`;
+    }).join("");
 
-      button.type = "button";
-      button.className = "day-pill";
-      button.style.setProperty("--habit-color", habit.color);
-      button.classList.toggle("is-complete", done);
-      button.classList.toggle("is-today", isToday);
-      button.classList.toggle("is-future", isFuture);
-      button.disabled = isFuture;
-      button.innerHTML = `
-        <strong>${weekdayNames[index]}</strong>
-        <small>${formatShortDate(date)}</small>
-        <span>${done ? t("dayDone") : t("dayOpen")}</span>
-      `;
+    return `
+      <div class="ledger-row${doneToday ? " is-done-today" : ""}" style="--habit-color:${esc(habit.color)}">
+        <div class="cell-name">
+          <span class="swatch"></span>
+          <div>
+            <strong class="habit-title">${esc(habit.name)}</strong>
+            <span class="habit-sub">${meta}</span>
+          </div>
+        </div>
+        <div class="cells">${cells}</div>
+        <div class="cell-total">
+          <span class="frac" title="${t("weeklyView")}">${getWeeklyCompletions(habit)}/${getWeeklyTarget(habit)}</span>
+          <span class="streak" title="${t("streak", { count: getStreak(habit) })}">${formatStreakValue(getStreak(habit))}</span>
+          <button type="button" class="delete-button" data-delete="${esc(habit.id)}" aria-label="${t("habitDeletedAria")}" title="${t("delete")}">×</button>
+        </div>
+      </div>
+    `;
+  }).join("");
 
-      if (!isFuture) {
-        button.addEventListener("click", () => {
-          toggleCompletion(habit.id, date);
-        });
-      }
+  habitsList.innerHTML = head + rows;
+}
 
-      week.appendChild(button);
-    });
+function handleLedgerClick(event) {
+  const cell = event.target.closest("[data-habit]");
+  if (cell) {
+    toggleCompletion(cell.dataset.habit, cell.dataset.date);
+    return;
+  }
 
-    const todayDone = isCompleteOnDate(habit, todayKey());
-    toggleButton.textContent = todayDone ? t("todayReady") : t("quickCheck");
-    toggleButton.classList.toggle("is-complete", todayDone);
-    toggleButton.addEventListener("click", () => {
-      toggleCompletion(habit.id, todayKey());
-    });
-
-    deleteButton.addEventListener("click", () => {
-      state.habits = state.habits.filter((entry) => entry.id !== habit.id);
-      persistHabits();
-      render();
-    });
-    deleteButton.setAttribute("aria-label", t("habitDeletedAria"));
-    deleteButton.textContent = t("delete");
-
-    habitsList.appendChild(fragment);
-  });
+  const del = event.target.closest("[data-delete]");
+  if (del) {
+    state.habits = state.habits.filter((entry) => entry.id !== del.dataset.delete);
+    persistHabits();
+    render();
+  }
 }
 
 function renderWeeklyOverview() {
-  weeklyOverview.innerHTML = "";
-
   if (!state.habits.length) {
-    weeklyOverview.innerHTML = `
-      <div class="empty-state">
-        ${t("emptyWeekly")}
-      </div>
-    `;
+    weeklyOverview.innerHTML = `<div class="empty-state">${t("emptyWeekly")}</div>`;
     return;
   }
 
-  state.habits.forEach((habit) => {
+  weeklyOverview.innerHTML = state.habits.map((habit) => {
     const completed = getWeeklyCompletions(habit);
     const target = getWeeklyTarget(habit);
     const percent = Math.min(100, Math.round((completed / target) * 100));
-    const wrapper = document.createElement("article");
-    wrapper.className = "weekly-card";
-    wrapper.style.setProperty("--habit-color", habit.color);
-    wrapper.innerHTML = `
-      <div class="weekly-header">
-        <div>
-          <div class="weekly-title">${habit.name}</div>
-          <div class="weekly-progress">${t("completedWeek", { done: completed, target })}</div>
-        </div>
-        <div class="weekly-progress">${percent}%</div>
-      </div>
-      <div class="meter">
-        <div style="width: ${percent}%"></div>
+    return `
+      <div class="weekly-row">
+        <span class="weekly-title">${esc(habit.name)}</span>
+        <span class="weekly-progress">${completed}/${target}</span>
+        <div class="meter" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><div style="width:${percent}%"></div></div>
       </div>
     `;
-    weeklyOverview.appendChild(wrapper);
-  });
+  }).join("");
 }
 
 function toggleCompletion(habitId, date) {
@@ -1152,10 +805,8 @@ function renderTabs() {
 }
 
 function setActiveView(view) {
-  const previousView = state.activeView;
   state.activeView = view;
   render();
-  animateTabTransition(view, previousView);
 }
 
 async function shiftCalendarMonth(offset) {
@@ -1193,11 +844,11 @@ function renderCalendar() {
           <button
             class="calendar-pill ${item.kind === "habit" ? "is-habit" : ""} ${item.kind === "event" ? "is-clickable" : ""}"
             type="button"
-            style="background:${item.color}"
+            style="--c:${item.color}"
             ${item.kind === "event" ? `data-event-id="${item.id}"` : "disabled"}
-          >${item.name}</button>
+          >${esc(item.name)}</button>
         `).join("")
-      : `<div class="backup-copy">${t("noMarks")}</div>`;
+      : "";
 
     return `
       <article class="calendar-day ${isCurrentMonth ? "" : "is-other-month"} ${isToday ? "is-today" : ""}">
@@ -1357,11 +1008,6 @@ function loadUserName() {
   return localStorage.getItem(USERNAME_KEY)?.trim() || "";
 }
 
-function loadScheme() {
-  const storedScheme = localStorage.getItem(SCHEME_KEY);
-  return ["aurora", "sand", "graphite"].includes(storedScheme) ? storedScheme : "aurora";
-}
-
 function loadLanguage() {
   const storedLanguage = localStorage.getItem(LANGUAGE_KEY);
   return ["hu", "en", "pl", "de"].includes(storedLanguage) ? storedLanguage : "hu";
@@ -1370,15 +1016,7 @@ function loadLanguage() {
 function setTheme(theme) {
   state.theme = theme;
   localStorage.setItem(THEME_KEY, theme);
-  animateThemeTransition();
   applyTheme(theme);
-}
-
-function setScheme(scheme) {
-  state.scheme = scheme;
-  localStorage.setItem(SCHEME_KEY, scheme);
-  animateThemeTransition();
-  applyScheme(scheme);
 }
 
 function setLanguage(language) {
@@ -1393,10 +1031,6 @@ function applyTheme(theme) {
   themeSwitch.dataset.active = theme;
   lightModeButton.classList.toggle("is-active", theme === "light");
   darkModeButton.classList.toggle("is-active", theme === "dark");
-}
-
-function applyScheme(scheme) {
-  document.body.dataset.scheme = scheme;
 }
 
 function t(key, variables = {}) {
@@ -1416,44 +1050,33 @@ function locale() {
 function applyLanguage() {
   document.documentElement.lang = state.language;
   document.title = t("title");
-  dailyQuote.textContent = getDailyQuote();
-  todayLabel.innerHTML = formatHeroDate(new Date());
+  todayLabel.textContent = formatHeroDate(new Date());
 
-  setText("eyebrowLabel", t("eyebrow"));
-  setText("editProfileButton", t("editProfile"));
-  setText("heroCopy", t("heroCopy"));
+  editProfileButton.title = t("editProfile");
+  editProfileButton.setAttribute("aria-label", t("editProfile"));
   setText("lightModeButton", t("light"));
   setText("darkModeButton", t("dark"));
-  setText("schemeLabel", t("scheme"));
-  setText("heroDateLabel", t("today"));
   setText("overviewTabButton", t("overview"));
   setText("calendarTabButton", t("calendar"));
-  setText("addPanelKicker", t("addGoal"));
-  setText("addPanelTitle", t("addEvent"));
+  setText("addPanelTitle", t("addGoal"));
   setText("habitNameLabel", t("habitName"));
   setText("habitReasonLabel", t("habitReason"));
   setText("habitFrequencyLabel", t("frequency"));
   setText("habitColorLabel", t("color"));
   setText("habitSubmitButton", t("addHabit"));
-  setText("backupKicker", t("backup"));
   setText("backupTitle", t("backupTitle"));
   setText("backupCopy", t("backupCopy"));
   setText("exportDataButton", t("export"));
   setText("importDataButton", t("import"));
-  setText("habitsPanelKicker", t("weeklyView"));
-  setText("habitsPanelTitle", t("yourHabits"));
+  setText("habitsPanelTitle", t("weeklyView"));
   setText("resetSamplesButton", t("loadSamples"));
-  setText("insightsKicker", t("momentum"));
   setText("insightsTitle", t("weeklyOverview"));
-  setText("calendarKicker", t("calendar"));
   setText("calendarTitle", t("monthlyView"));
   setText("prevMonthButton", t("prev"));
   setText("nextMonthButton", t("next"));
-  setText("calendarImportKicker", t("googleCalendar"));
   setText("calendarImportTitle", t("importCalendar"));
   setText("calendarImportCopy", t("importCalendarCopy"));
   setText("importCalendarButton", t("googleImport"));
-  setText("manualEventKicker", t("manualEvent"));
   setText("manualEventTitle", t("addProgram"));
   setText("calendarEventNameLabel", t("eventName"));
   setText("calendarEventStartDateLabel", t("startDate"));
@@ -1517,7 +1140,7 @@ function formatHeroDate(date) {
   const titleCase = (value) =>
     value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
 
-  return `${titleCase(monthDay)},<br>${titleCase(weekday)}`;
+  return `${titleCase(weekday)}, ${monthDay}`;
 }
 
 function syncTargetInput() {
@@ -1536,33 +1159,7 @@ function formatUserName(value) {
 }
 
 function updateGreeting() {
-  const userName = formatUserName(loadUserName());
-  const greetings = { hu: "Szia", en: "Hi", pl: "Cześć", de: "Hallo" };
-  heroGreeting.textContent = `${greetings[state.language] || greetings.hu}, ${userName}!`;
-}
-
-function getDailyQuote() {
-  const today = todayKey();
-  const parts = today.split("-").map(Number);
-  const seed = parts[0] + parts[1] + parts[2];
-  const selectedQuote = DAILY_QUOTES[seed % DAILY_QUOTES.length];
-  const quoteText = selectedQuote.quote[state.language] || selectedQuote.quote.hu;
-  const authorText = selectedQuote.author === "Ismeretlen" ? t("unknownAuthor") : selectedQuote.author;
-  return `„${quoteText}” ~ ${authorText}`;
-}
-
-function updateMidnightCountdown() {
-  const now = new Date();
-  const nextMidnight = new Date(now);
-  nextMidnight.setHours(24, 0, 0, 0);
-
-  const diffMs = Math.max(0, nextMidnight.getTime() - now.getTime());
-  const totalSeconds = Math.floor(diffMs / 1000);
-  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
-  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-  const seconds = String(totalSeconds % 60).padStart(2, "0");
-
-  midnightCountdown.textContent = `\u23F3 ${hours}:${minutes}:${seconds}`;
+  editProfileButton.textContent = formatUserName(loadUserName());
 }
 
 function openWelcomeModal() {
@@ -2126,28 +1723,3 @@ function formatLongDate(date) {
     weekday: "long"
   }).format(new Date(`${date}T00:00:00`));
 }
-
-function animateThemeTransition() {
-  document.body.classList.add("theme-animating");
-  window.clearTimeout(animateThemeTransition.timeoutId);
-  animateThemeTransition.timeoutId = window.setTimeout(() => {
-    document.body.classList.remove("theme-animating");
-  }, 280);
-}
-
-function animateTabTransition(view, previousView) {
-  if (view === previousView) {
-    return;
-  }
-
-  const target = view === "overview" ? overviewView : calendarView;
-  target.classList.remove("is-entering");
-  void target.offsetWidth;
-  target.classList.add("is-entering");
-
-  window.setTimeout(() => {
-    target.classList.remove("is-entering");
-  }, 260);
-}
-
-
