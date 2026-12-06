@@ -35,6 +35,9 @@ body[data-theme="dark"] {
 }
 
 /* Theme colors: the gradient runs from the mode's white/black to the chosen color. */
+/* piece colors follow the palette used by telex.hu's puzzle */
+body { --pz-0: #2299ee; --pz-1: #cccc00; --pz-2: #ffcc00; --pz-3: #ff33cc; --pz-4: #00aa66; }
+body[data-theme="dark"] { --pz-0: #66bbee; --pz-1: #ccee22; --pz-2: #ffaa11; --pz-3: #ee66cc; --pz-4: #00ee99; }
 body[data-scheme="purple"] { --grad-to: #c9b8fd; --sw: #7c3aed; }
 body[data-scheme="blue"] { --grad-to: #a8cbfb; --sw: #2563eb; }
 body[data-scheme="red"] { --grad-to: #fbb6b6; --sw: #dc2626; }
@@ -670,7 +673,7 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
 
 .puzzle-cell.is-filled {
   border: 0;
-  background: hsl(var(--hue) 45% 55%);
+  background: var(--c);
 }
 
 .puzzle-side { display: grid; gap: 1rem; max-width: 22rem; }
@@ -690,7 +693,7 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
   cursor: pointer;
 }
 
-.piece i { background: hsl(var(--hue) 45% 55%); border-radius: 2px; }
+.piece i { background: var(--c); border-radius: 2px; }
 .piece.is-selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 
 /* ---- button motion: quick spring, small overshoot ---- */

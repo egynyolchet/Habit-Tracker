@@ -16,6 +16,7 @@ const TRANSLATIONS = {
     title: "Szokáskövető",
     puzzle: "Kirakó",
     puzzleNew: "Új feladvány",
+    puzzleDaily: "Mai feladvány",
     puzzleRotate: "Forgatás (R)",
     puzzleSolved: "Kirakva.",
     puzzleHelp: "Válassz egy elemet, forgasd el, majd kattints a táblára. Lerakott elemre kattintva visszaveheted.",
@@ -116,6 +117,7 @@ const TRANSLATIONS = {
     title: "Habit Tracker",
     puzzle: "Puzzle",
     puzzleNew: "New puzzle",
+    puzzleDaily: "Today's puzzle",
     puzzleRotate: "Rotate (R)",
     puzzleSolved: "Solved.",
     puzzleHelp: "Pick a piece, rotate it, then click the board. Click a placed piece to take it back.",
@@ -216,6 +218,7 @@ const TRANSLATIONS = {
     title: "Śledzik nawyków",
     puzzle: "Układanka",
     puzzleNew: "Nowa układanka",
+    puzzleDaily: "Dzisiejsza układanka",
     puzzleRotate: "Obróć (R)",
     puzzleSolved: "Ułożone.",
     puzzleHelp: "Wybierz element, obróć go i kliknij planszę. Kliknij położony element, by go zdjąć.",
@@ -316,6 +319,7 @@ const TRANSLATIONS = {
     title: "Gewohnheitstracker",
     puzzle: "Puzzle",
     puzzleNew: "Neues Puzzle",
+    puzzleDaily: "Heutiges Puzzle",
     puzzleRotate: "Drehen (R)",
     puzzleSolved: "Gelöst.",
     puzzleHelp: "Wähle ein Teil, drehe es und klicke aufs Brett. Ein Klick auf ein gelegtes Teil nimmt es zurück.",
@@ -417,6 +421,18 @@ const TRANSLATIONS = {
 const PUZZLE_W = 5;
 const PUZZLE_H = 4;
 const puzzle = { pieces: [], selected: null };
+let random = Math.random;
+
+// Small seeded generator so "today's puzzle" is the same all day.
+function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let n = Math.imul(a ^ (a >>> 15), 1 | a);
+    n ^= n + Math.imul(n ^ (n >>> 7), 61 | n);
+    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 function normalizeCells(cells) {
   const minY = Math.min(...cells.map((c) => c[0]));
@@ -450,7 +466,7 @@ function generateTiling() {
     const y0 = Math.floor(at / PUZZLE_W);
     const x0 = at % PUZZLE_W;
 
-    for (const base of [...TETROMINOES].sort(() => Math.random() - 0.5)) {
+    for (const base of [...TETROMINOES].sort(() => random() - 0.5)) {
       let cells = base;
       for (let turn = 0; turn < 4; turn += 1, cells = rotateCells(cells)) {
         // cells[0] is the first cell in reading order, so it lands on the first empty cell
@@ -473,15 +489,20 @@ function generateTiling() {
   return pieces;
 }
 
-function newPuzzle() {
+function newPuzzle(seed) {
+  random = seed === undefined ? Math.random : seededRandom(seed);
   puzzle.pieces = generateTiling().map((cells, index) => {
-    for (let turn = Math.floor(Math.random() * 4); turn > 0; turn -= 1) {
+    for (let turn = Math.floor(random() * 4); turn > 0; turn -= 1) {
       cells = rotateCells(cells);
     }
-    return { cells, at: null, hue: index * 62 + 20 };
+    return { cells, at: null, color: index };
   });
   puzzle.selected = 0;
   renderPuzzle();
+}
+
+function newDailyPuzzle() {
+  newPuzzle(Number(todayKey().replaceAll("-", "")));
 }
 
 function puzzleOccupancy(ignoreIndex = -1) {
@@ -502,7 +523,7 @@ function renderPuzzle() {
     const owner = occupied.get(cell);
     return owner === undefined
       ? `<button type="button" class="puzzle-cell" data-cell="${cell}" aria-label="${Math.floor(cell / PUZZLE_W) + 1}/${(cell % PUZZLE_W) + 1}"></button>`
-      : `<button type="button" class="puzzle-cell is-filled" data-cell="${cell}" style="--hue:${puzzle.pieces[owner].hue}" aria-label="${Math.floor(cell / PUZZLE_W) + 1}/${(cell % PUZZLE_W) + 1}"></button>`;
+      : `<button type="button" class="puzzle-cell is-filled" data-cell="${cell}" style="--c:var(--pz-${puzzle.pieces[owner].color})" aria-label="${Math.floor(cell / PUZZLE_W) + 1}/${(cell % PUZZLE_W) + 1}"></button>`;
   }).join("");
 
   puzzleTray.innerHTML = puzzle.pieces.map((piece, index) => {
@@ -512,7 +533,7 @@ function renderPuzzle() {
     const width = Math.max(...piece.cells.map((c) => c[1])) + 1;
     const squares = piece.cells.map(([y, x]) => `<i style="grid-area:${y + 1}/${x + 1}"></i>`).join("");
     return `<button type="button" class="piece${index === puzzle.selected ? " is-selected" : ""}" data-piece="${index}"
-      aria-pressed="${index === puzzle.selected}" style="--hue:${piece.hue};--w:${width}">${squares}</button>`;
+      aria-pressed="${index === puzzle.selected}" style="--c:var(--pz-${piece.color});--w:${width}">${squares}</button>`;
   }).join("");
 
   puzzleStatus.textContent = solved ? t("puzzleSolved") : "";
@@ -678,13 +699,14 @@ function initialize() {
   });
   puzzleView.addEventListener("click", handlePuzzleClick);
   document.getElementById("puzzleRotate").addEventListener("click", rotatePuzzlePiece);
-  document.getElementById("puzzleNew").addEventListener("click", newPuzzle);
+  document.getElementById("puzzleNew").addEventListener("click", () => newPuzzle());
+  document.getElementById("puzzleDaily").addEventListener("click", newDailyPuzzle);
   document.addEventListener("keydown", (event) => {
     if (event.key.toLowerCase() === "r" && state.activeView === "puzzle" && !event.target.closest("input, select, textarea")) {
       rotatePuzzlePiece();
     }
   });
-  newPuzzle();
+  newDailyPuzzle();
   syncTargetInput();
   syncCalendarEventTimeInputs();
   seedCalendarEventForm();
@@ -1270,6 +1292,7 @@ function applyLanguage() {
   setText("puzzleTabButton", t("puzzle"));
   setText("puzzleRotate", t("puzzleRotate"));
   setText("puzzleNew", t("puzzleNew"));
+  setText("puzzleDaily", t("puzzleDaily"));
   setText("puzzleHelp", t("puzzleHelp"));
   setText("addPanelTitle", t("addGoal"));
   setText("habitNameLabel", t("habitName"));
