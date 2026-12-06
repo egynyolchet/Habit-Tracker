@@ -14,6 +14,7 @@
   <div class="page-shell">
     <header class="masthead">
       <div class="masthead-main">
+        <p class="version">Habit Tracker v0.1.0</p>
         <h1 id="todayLabel"></h1>
         <p class="masthead-meta"><span id="weekRange"></span><span id="focusSummary"></span></p>
       </div>
@@ -24,6 +25,12 @@
           <option value="pl">PL</option>
           <option value="de">DE</option>
         </select>
+        <div class="scheme-switch" role="group" aria-label="Theme color">
+          <button class="scheme-button" type="button" data-scheme="purple" aria-label="Purple" title="Purple"></button>
+          <button class="scheme-button" type="button" data-scheme="blue" aria-label="Blue" title="Blue"></button>
+          <button class="scheme-button" type="button" data-scheme="red" aria-label="Red" title="Red"></button>
+          <button class="scheme-button" type="button" data-scheme="green" aria-label="Green" title="Green"></button>
+        </div>
         <div class="theme-switch" role="group" aria-label="Téma választó">
           <button id="lightModeButton" class="theme-button" type="button">Világos</button>
           <button id="darkModeButton" class="theme-button" type="button">Sötét</button>
@@ -34,8 +41,9 @@
 
     <main>
       <nav class="tab-bar" role="tablist" aria-label="Fő nézetek">
-        <button id="overviewTabButton" class="tab-button is-active" type="button" role="tab" aria-selected="true">Áttekintés</button>
-        <button id="calendarTabButton" class="tab-button" type="button" role="tab" aria-selected="false">Naptár</button>
+        <button id="overviewTabButton" class="tab-button is-active" data-view="overview" type="button" role="tab" aria-selected="true">Áttekintés</button>
+        <button id="calendarTabButton" class="tab-button" data-view="calendar" type="button" role="tab" aria-selected="false">Naptár</button>
+        <button id="puzzleTabButton" class="tab-button" data-view="puzzle" type="button" role="tab" aria-selected="false">Kirakó</button>
       </nav>
 
       <section id="overviewView" class="tab-view is-active">
@@ -196,6 +204,21 @@
           </div>
         </div>
       </section>
+      <section id="puzzleView" class="tab-view">
+        <p id="puzzleHelp" class="backup-copy"></p>
+        <div class="puzzle">
+          <div id="puzzleBoard" class="puzzle-board"></div>
+          <div class="puzzle-side">
+            <div id="puzzleTray" class="puzzle-tray"></div>
+            <div class="backup-actions">
+              <button id="puzzleRotate" class="ghost-button" type="button">Forgatás (R)</button>
+              <button id="puzzleDaily" class="ghost-button" type="button">Mai feladvány</button>
+              <button id="puzzleNew" class="ghost-button" type="button">Új feladvány</button>
+            </div>
+            <p id="puzzleStatus" class="backup-status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
   <div id="welcomeModal" class="welcome-modal" aria-hidden="true">
@@ -214,7 +237,7 @@
     </div>
   </div>
 
-  <div class="site-credit"><span>Fejes Dominik · 2026</span><span id="lastUpdate"></span></div>
+  <div class="site-credit"><span>Fejes Dominik · 2026</span><span>Last Update: 2026:12:07 - 00:02</span></div>
 
   <div id="calendarEventModal" class="welcome-modal" aria-hidden="true">
     <div class="welcome-card event-modal-card" role="dialog" aria-modal="true" aria-labelledby="calendarEventModalTitle">
