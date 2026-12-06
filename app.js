@@ -3,7 +3,8 @@ const CALENDAR_EVENTS_KEY = "personal-habit-tracker-calendar-events-v1";
 const THEME_KEY = "personal-habit-tracker-theme";
 const LANGUAGE_KEY = "personal-habit-tracker-language";
 const USERNAME_KEY = "personal-habit-tracker-username";
-const UPDATED_KEY = "personal-habit-tracker-updated";
+const SCHEME_KEY = "personal-habit-tracker-scheme";
+const SCHEMES = ["purple", "blue", "red", "green"];
 const LOCALES = {
   hu: "hu-HU",
   en: "en-US",
@@ -13,6 +14,11 @@ const LOCALES = {
 const TRANSLATIONS = {
   hu: {
     title: "Szokáskövető",
+    puzzle: "Kirakó",
+    puzzleNew: "Új feladvány",
+    puzzleRotate: "Forgatás (R)",
+    puzzleSolved: "Kirakva.",
+    puzzleHelp: "Válassz egy elemet, forgasd el, majd kattints a táblára. Lerakott elemre kattintva visszaveheted.",
     language: "Nyelv",
     editProfile: "Név módosítása",
     light: "Világos",
@@ -108,6 +114,11 @@ const TRANSLATIONS = {
   },
   en: {
     title: "Habit Tracker",
+    puzzle: "Puzzle",
+    puzzleNew: "New puzzle",
+    puzzleRotate: "Rotate (R)",
+    puzzleSolved: "Solved.",
+    puzzleHelp: "Pick a piece, rotate it, then click the board. Click a placed piece to take it back.",
     language: "Language",
     editProfile: "Edit name",
     light: "Light",
@@ -203,6 +214,11 @@ const TRANSLATIONS = {
   },
   pl: {
     title: "Śledzik nawyków",
+    puzzle: "Układanka",
+    puzzleNew: "Nowa układanka",
+    puzzleRotate: "Obróć (R)",
+    puzzleSolved: "Ułożone.",
+    puzzleHelp: "Wybierz element, obróć go i kliknij planszę. Kliknij położony element, by go zdjąć.",
     language: "Język",
     editProfile: "Zmień imię",
     light: "Jasny",
@@ -298,6 +314,11 @@ const TRANSLATIONS = {
   },
   de: {
     title: "Gewohnheitstracker",
+    puzzle: "Puzzle",
+    puzzleNew: "Neues Puzzle",
+    puzzleRotate: "Drehen (R)",
+    puzzleSolved: "Gelöst.",
+    puzzleHelp: "Wähle ein Teil, drehe es und klicke aufs Brett. Ein Klick auf ein gelegtes Teil nimmt es zurück.",
     language: "Sprache",
     editProfile: "Name ändern",
     light: "Hell",
@@ -392,6 +413,158 @@ const TRANSLATIONS = {
     exampleNotes: "Kurze Beschreibung oder Ort",
   }
 };
+// ---- shape puzzle: fill the board with the pieces; a random tiling guarantees a solution ----
+const PUZZLE_W = 5;
+const PUZZLE_H = 4;
+const puzzle = { pieces: [], selected: null };
+
+function normalizeCells(cells) {
+  const minY = Math.min(...cells.map((c) => c[0]));
+  const minX = Math.min(...cells.map((c) => c[1]));
+  return cells.map(([y, x]) => [y - minY, x - minX]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+function rotateCells(cells) {
+  return normalizeCells(cells.map(([y, x]) => [x, -y]));
+}
+
+const TETROMINOES = [
+  [[0, 0], [0, 1], [0, 2], [0, 3]],
+  [[0, 0], [0, 1], [1, 0], [1, 1]],
+  [[0, 0], [0, 1], [0, 2], [1, 1]],
+  [[0, 1], [0, 2], [1, 0], [1, 1]],
+  [[0, 0], [0, 1], [1, 1], [1, 2]],
+  [[0, 0], [1, 0], [2, 0], [2, 1]],
+  [[0, 1], [1, 1], [2, 1], [2, 0]]
+].map(normalizeCells);
+
+function generateTiling() {
+  const grid = Array(PUZZLE_W * PUZZLE_H).fill(false);
+  const pieces = [];
+
+  function fill() {
+    const at = grid.indexOf(false);
+    if (at < 0) {
+      return true;
+    }
+    const y0 = Math.floor(at / PUZZLE_W);
+    const x0 = at % PUZZLE_W;
+
+    for (const base of [...TETROMINOES].sort(() => Math.random() - 0.5)) {
+      let cells = base;
+      for (let turn = 0; turn < 4; turn += 1, cells = rotateCells(cells)) {
+        // cells[0] is the first cell in reading order, so it lands on the first empty cell
+        const placed = cells.map(([y, x]) => [y - cells[0][0] + y0, x - cells[0][1] + x0]);
+        if (placed.every(([y, x]) => y >= 0 && y < PUZZLE_H && x >= 0 && x < PUZZLE_W && !grid[y * PUZZLE_W + x])) {
+          placed.forEach(([y, x]) => { grid[y * PUZZLE_W + x] = true; });
+          pieces.push(cells);
+          if (fill()) {
+            return true;
+          }
+          pieces.pop();
+          placed.forEach(([y, x]) => { grid[y * PUZZLE_W + x] = false; });
+        }
+      }
+    }
+    return false;
+  }
+
+  fill();
+  return pieces;
+}
+
+function newPuzzle() {
+  puzzle.pieces = generateTiling().map((cells, index) => {
+    for (let turn = Math.floor(Math.random() * 4); turn > 0; turn -= 1) {
+      cells = rotateCells(cells);
+    }
+    return { cells, at: null, hue: index * 62 + 20 };
+  });
+  puzzle.selected = 0;
+  renderPuzzle();
+}
+
+function puzzleOccupancy(ignoreIndex = -1) {
+  const occupied = new Map();
+  puzzle.pieces.forEach((piece, index) => {
+    if (piece.at && index !== ignoreIndex) {
+      piece.cells.forEach(([y, x]) => occupied.set((y + piece.at.y) * PUZZLE_W + x + piece.at.x, index));
+    }
+  });
+  return occupied;
+}
+
+function renderPuzzle() {
+  const occupied = puzzleOccupancy();
+  const solved = occupied.size === PUZZLE_W * PUZZLE_H;
+
+  puzzleBoard.innerHTML = Array.from({ length: PUZZLE_W * PUZZLE_H }, (_, cell) => {
+    const owner = occupied.get(cell);
+    return owner === undefined
+      ? `<button type="button" class="puzzle-cell" data-cell="${cell}" aria-label="${Math.floor(cell / PUZZLE_W) + 1}/${(cell % PUZZLE_W) + 1}"></button>`
+      : `<button type="button" class="puzzle-cell is-filled" data-cell="${cell}" style="--hue:${puzzle.pieces[owner].hue}" aria-label="${Math.floor(cell / PUZZLE_W) + 1}/${(cell % PUZZLE_W) + 1}"></button>`;
+  }).join("");
+
+  puzzleTray.innerHTML = puzzle.pieces.map((piece, index) => {
+    if (piece.at) {
+      return "";
+    }
+    const width = Math.max(...piece.cells.map((c) => c[1])) + 1;
+    const squares = piece.cells.map(([y, x]) => `<i style="grid-area:${y + 1}/${x + 1}"></i>`).join("");
+    return `<button type="button" class="piece${index === puzzle.selected ? " is-selected" : ""}" data-piece="${index}"
+      aria-pressed="${index === puzzle.selected}" style="--hue:${piece.hue};--w:${width}">${squares}</button>`;
+  }).join("");
+
+  puzzleStatus.textContent = solved ? t("puzzleSolved") : "";
+  puzzleStatus.classList.toggle("is-success", solved);
+}
+
+function placePuzzlePiece(cell) {
+  const piece = puzzle.pieces[puzzle.selected];
+  if (!piece) {
+    return;
+  }
+  const y = Math.floor(cell / PUZZLE_W) - piece.cells[0][0];
+  const x = (cell % PUZZLE_W) - piece.cells[0][1];
+  const occupied = puzzleOccupancy(puzzle.selected);
+  const fits = piece.cells.every(([cy, cx]) => (
+    y + cy >= 0 && y + cy < PUZZLE_H && x + cx >= 0 && x + cx < PUZZLE_W && !occupied.has((y + cy) * PUZZLE_W + x + cx)
+  ));
+  if (!fits) {
+    return;
+  }
+  piece.at = { y, x };
+  const next = puzzle.pieces.findIndex((entry) => !entry.at);
+  puzzle.selected = next < 0 ? null : next;
+}
+
+function handlePuzzleClick(event) {
+  const cell = event.target.closest("[data-cell]");
+  const tile = event.target.closest("[data-piece]");
+
+  if (tile) {
+    puzzle.selected = Number(tile.dataset.piece);
+  } else if (cell) {
+    const index = Number(cell.dataset.cell);
+    const owner = puzzleOccupancy().get(index);
+    if (owner !== undefined) {
+      puzzle.pieces[owner].at = null;
+      puzzle.selected = owner;
+    } else {
+      placePuzzlePiece(index);
+    }
+  }
+  renderPuzzle();
+}
+
+function rotatePuzzlePiece() {
+  const piece = puzzle.pieces[puzzle.selected];
+  if (piece && !piece.at) {
+    piece.cells = rotateCells(piece.cells);
+    renderPuzzle();
+  }
+}
+
 const sampleHabits = [
   {
     id: crypto.randomUUID(),
@@ -420,6 +593,7 @@ const state = {
   calendarEvents: loadCalendarEvents(),
   theme: loadTheme(),
   language: loadLanguage(),
+  scheme: loadScheme(),
   activeView: "overview",
   calendarDate: startOfMonth(new Date()),
   isEditingProfile: false,
@@ -433,7 +607,6 @@ const weeklyOverview = document.getElementById("weeklyOverview");
 const todayLabel = document.getElementById("todayLabel");
 const focusSummary = document.getElementById("focusSummary");
 const weekRange = document.getElementById("weekRange");
-const lastUpdate = document.getElementById("lastUpdate");
 const resetSamplesButton = document.getElementById("resetSamplesButton");
 const habitFrequencyInput = document.getElementById("habitFrequency");
 const habitTargetInput = document.getElementById("habitTarget");
@@ -466,16 +639,17 @@ const calendarEventNotesInput = document.getElementById("calendarEventNotes");
 const calendarEventSubmitButton = document.getElementById("calendarEventSubmitButton");
 const cancelCalendarEditButton = document.getElementById("cancelCalendarEditButton");
 const calendarTimeRow = document.getElementById("calendarTimeRow");
-const overviewTabButton = document.getElementById("overviewTabButton");
-const calendarTabButton = document.getElementById("calendarTabButton");
-const overviewView = document.getElementById("overviewView");
-const calendarView = document.getElementById("calendarView");
 const prevMonthButton = document.getElementById("prevMonthButton");
 const nextMonthButton = document.getElementById("nextMonthButton");
 const calendarMonthLabel = document.getElementById("calendarMonthLabel");
 const calendarWeekdays = document.getElementById("calendarWeekdays");
 const calendarGrid = document.getElementById("calendarGrid");
 const tabBar = document.querySelector(".tab-bar");
+const schemeSwitch = document.querySelector(".scheme-switch");
+const puzzleBoard = document.getElementById("puzzleBoard");
+const puzzleTray = document.getElementById("puzzleTray");
+const puzzleStatus = document.getElementById("puzzleStatus");
+const puzzleView = document.getElementById("puzzleView");
 const themeSwitch = document.querySelector(".theme-switch");
 const languageSelect = document.getElementById("languageSelect");
 const calendarEventModal = document.getElementById("calendarEventModal");
@@ -495,6 +669,22 @@ function initialize() {
   applyLanguage();
 
   applyTheme(state.theme);
+  applyScheme(state.scheme);
+  schemeSwitch.addEventListener("click", (event) => {
+    const swatch = event.target.closest("[data-scheme]");
+    if (swatch) {
+      setScheme(swatch.dataset.scheme);
+    }
+  });
+  puzzleView.addEventListener("click", handlePuzzleClick);
+  document.getElementById("puzzleRotate").addEventListener("click", rotatePuzzlePiece);
+  document.getElementById("puzzleNew").addEventListener("click", newPuzzle);
+  document.addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() === "r" && state.activeView === "puzzle" && !event.target.closest("input, select, textarea")) {
+      rotatePuzzlePiece();
+    }
+  });
+  newPuzzle();
   syncTargetInput();
   syncCalendarEventTimeInputs();
   seedCalendarEventForm();
@@ -516,8 +706,12 @@ function initialize() {
   calendarEventForm.addEventListener("submit", handleCreateCalendarEvent);
   calendarEventAllDayInput.addEventListener("change", syncCalendarEventTimeInputs);
   calendarEventStartDateInput.addEventListener("change", syncCalendarEventEndDate);
-  overviewTabButton.addEventListener("click", () => setActiveView("overview"));
-  calendarTabButton.addEventListener("click", () => setActiveView("calendar"));
+  tabBar.addEventListener("click", (event) => {
+    const tab = event.target.closest("[data-view]");
+    if (tab) {
+      setActiveView(tab.dataset.view);
+    }
+  });
   prevMonthButton.addEventListener("click", () => shiftCalendarMonth(-1));
   nextMonthButton.addEventListener("click", () => shiftCalendarMonth(1));
   closeCalendarEventModalButton.addEventListener("click", closeCalendarEventModal);
@@ -540,7 +734,6 @@ function initialize() {
     openWelcomeModal();
   }
 
-  renderLastUpdate();
   render();
 }
 
@@ -575,6 +768,7 @@ function render() {
   renderHabits();
   renderWeeklyOverview();
   renderCalendar();
+  renderPuzzle();
 }
 
 function esc(value) {
@@ -682,7 +876,9 @@ function handleLedgerClick(event) {
   if (cell) {
     toggleCompletion(cell.dataset.habit, cell.dataset.date);
     // render() rebuilt the cells; put keyboard focus back on the one just toggled
-    habitsList.querySelector(`[data-habit="${CSS.escape(cell.dataset.habit)}"][data-date="${cell.dataset.date}"]`)?.focus();
+    const fresh = habitsList.querySelector(`[data-habit="${CSS.escape(cell.dataset.habit)}"][data-date="${cell.dataset.date}"]`);
+    fresh?.focus();
+    fresh?.classList.toggle("pop", fresh.classList.contains("is-complete"));
     return;
   }
 
@@ -787,14 +983,13 @@ function getCurrentWeekDates() {
 }
 
 function renderTabs() {
-  const isOverview = state.activeView === "overview";
-  tabBar.dataset.active = isOverview ? "overview" : "calendar";
-  overviewTabButton.classList.toggle("is-active", isOverview);
-  overviewTabButton.setAttribute("aria-selected", String(isOverview));
-  calendarTabButton.classList.toggle("is-active", !isOverview);
-  calendarTabButton.setAttribute("aria-selected", String(!isOverview));
-  overviewView.classList.toggle("is-active", isOverview);
-  calendarView.classList.toggle("is-active", !isOverview);
+  tabBar.dataset.active = state.activeView;
+  tabBar.querySelectorAll("[data-view]").forEach((tab) => {
+    const active = tab.dataset.view === state.activeView;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-selected", String(active));
+    document.getElementById(`${tab.dataset.view}View`).classList.toggle("is-active", active);
+  });
 }
 
 function setActiveView(view) {
@@ -989,27 +1184,10 @@ function loadCalendarEvents() {
 
 function persistHabits() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.habits));
-  stampUpdate();
 }
 
 function persistCalendarEvents() {
   localStorage.setItem(CALENDAR_EVENTS_KEY, JSON.stringify(state.calendarEvents));
-  stampUpdate();
-}
-
-// Time of the last saved change to habits or events, shown bottom right.
-function stampUpdate() {
-  localStorage.setItem(UPDATED_KEY, new Date().toISOString());
-  renderLastUpdate();
-}
-
-function renderLastUpdate() {
-  const stored = localStorage.getItem(UPDATED_KEY);
-  const date = stored ? new Date(stored) : null;
-  const pad = (n) => String(n).padStart(2, "0");
-  lastUpdate.textContent = date && !Number.isNaN(date.getTime())
-    ? `Last Update: ${date.getFullYear()}:${pad(date.getMonth() + 1)}:${pad(date.getDate())} - ${pad(date.getHours())}:${pad(date.getMinutes())}`
-    : "";
 }
 
 function loadTheme() {
@@ -1019,6 +1197,24 @@ function loadTheme() {
 
 function loadUserName() {
   return localStorage.getItem(USERNAME_KEY)?.trim() || "";
+}
+
+function loadScheme() {
+  const stored = localStorage.getItem(SCHEME_KEY);
+  return SCHEMES.includes(stored) ? stored : "blue";
+}
+
+function setScheme(scheme) {
+  state.scheme = scheme;
+  localStorage.setItem(SCHEME_KEY, scheme);
+  applyScheme(scheme);
+}
+
+function applyScheme(scheme) {
+  document.body.dataset.scheme = scheme;
+  schemeSwitch.querySelectorAll("[data-scheme]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.scheme === scheme));
+  });
 }
 
 function loadLanguage() {
@@ -1071,6 +1267,10 @@ function applyLanguage() {
   setText("darkModeButton", t("dark"));
   setText("overviewTabButton", t("overview"));
   setText("calendarTabButton", t("calendar"));
+  setText("puzzleTabButton", t("puzzle"));
+  setText("puzzleRotate", t("puzzleRotate"));
+  setText("puzzleNew", t("puzzleNew"));
+  setText("puzzleHelp", t("puzzleHelp"));
   setText("addPanelTitle", t("addGoal"));
   setText("habitNameLabel", t("habitName"));
   setText("habitReasonLabel", t("habitReason"));
