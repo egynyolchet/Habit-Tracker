@@ -12,3 +12,9 @@ A `HabitTrackerApp/WebApp/` mappa a gyökér `index.html`, `styles.css` és `app
 ```bash
 cp index.html styles.css app.js HabitTrackerApp/WebApp/
 ```
+
+A weboldal fejlécében lévő **Asztali app** gomb a GitHub *Releases* oldalra visz (`/releases/latest`). A `HabitTrackerDesktop.exe` (~117 MB) Git LFS-ben van, ezért nincs a repóban; a letölthetőséghez Release-ként fel kell tölteni, pl.:
+
+```bash
+gh release create v0.1.5 HabitTrackerDesktop.exe --title "Desktop app" --notes "Windows"
+```
