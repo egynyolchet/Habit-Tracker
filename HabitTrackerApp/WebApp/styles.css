@@ -664,6 +664,7 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
 }
 
 .puzzle-cell {
+  touch-action: none;
   padding: 0;
   border: 1px dashed var(--line-strong);
   border-radius: 2px;
@@ -681,6 +682,7 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
 #puzzleHelp { margin-bottom: 1rem; }
 
 .piece {
+  touch-action: none;
   display: grid;
   grid-template-columns: repeat(var(--w), 1.1rem);
   grid-auto-rows: 1.1rem;
@@ -768,3 +770,18 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+.puzzle-floater {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: repeat(var(--w), var(--s));
+  grid-auto-rows: var(--s);
+  gap: 2px;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.puzzle-floater i { border-radius: 2px; background: var(--c); }

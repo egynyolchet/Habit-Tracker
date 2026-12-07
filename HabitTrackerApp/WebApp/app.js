@@ -527,7 +527,7 @@ function renderPuzzle() {
   }).join("");
 
   puzzleTray.innerHTML = puzzle.pieces.map((piece, index) => {
-    if (piece.at) {
+    if (piece.at || (drag?.active && drag.index === index)) {
       return "";
     }
     const width = Math.max(...piece.cells.map((c) => c[1])) + 1;
@@ -540,6 +540,13 @@ function renderPuzzle() {
   puzzleStatus.classList.toggle("is-success", solved);
 }
 
+function puzzleFits(piece, y, x, index) {
+  const occupied = puzzleOccupancy(index);
+  return piece.cells.every(([cy, cx]) => (
+    y + cy >= 0 && y + cy < PUZZLE_H && x + cx >= 0 && x + cx < PUZZLE_W && !occupied.has((y + cy) * PUZZLE_W + x + cx)
+  ));
+}
+
 function placePuzzlePiece(cell) {
   const piece = puzzle.pieces[puzzle.selected];
   if (!piece) {
@@ -547,11 +554,7 @@ function placePuzzlePiece(cell) {
   }
   const y = Math.floor(cell / PUZZLE_W) - piece.cells[0][0];
   const x = (cell % PUZZLE_W) - piece.cells[0][1];
-  const occupied = puzzleOccupancy(puzzle.selected);
-  const fits = piece.cells.every(([cy, cx]) => (
-    y + cy >= 0 && y + cy < PUZZLE_H && x + cx >= 0 && x + cx < PUZZLE_W && !occupied.has((y + cy) * PUZZLE_W + x + cx)
-  ));
-  if (!fits) {
+  if (!puzzleFits(piece, y, x, puzzle.selected)) {
     return;
   }
   piece.at = { y, x };
@@ -560,6 +563,9 @@ function placePuzzlePiece(cell) {
 }
 
 function handlePuzzleClick(event) {
+  if (suppressPuzzleClick) {
+    return;
+  }
   const cell = event.target.closest("[data-cell]");
   const tile = event.target.closest("[data-piece]");
 
@@ -581,9 +587,134 @@ function handlePuzzleClick(event) {
 function rotatePuzzlePiece() {
   const piece = puzzle.pieces[puzzle.selected];
   if (piece && !piece.at) {
+    if (drag?.active) {
+      drag.grab = rotatePoint(piece.cells, drag.grab);
+    }
     piece.cells = rotateCells(piece.cells);
+    if (drag?.active) {
+      buildPuzzleFloater();
+      moveFloater();
+    }
     renderPuzzle();
   }
+}
+
+// Where a held cell ends up after rotateCells (same rotate + shift-to-origin).
+function rotatePoint(cells, [y, x]) {
+  return [x - Math.min(...cells.map((c) => c[1])), -y - Math.min(...cells.map((c) => -c[0]))];
+}
+
+// ---- drag and drop: press a piece (tray or board), move, release over the board ----
+let drag = null;
+let suppressPuzzleClick = false;
+
+function startPuzzleDrag(event) {
+  const tile = event.target.closest("[data-piece]");
+  const cell = event.target.closest(".is-filled[data-cell]");
+  if (event.button !== 0 || drag || (!tile && !cell)) {
+    return;
+  }
+
+  let index, grab;
+  if (tile) {
+    index = Number(tile.dataset.piece);
+    // hold the piece by the square closest to the pointer
+    const centers = [...tile.children].map((el) => {
+      const box = el.getBoundingClientRect();
+      return Math.hypot(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
+    });
+    grab = puzzle.pieces[index].cells[centers.indexOf(Math.min(...centers))];
+  } else {
+    const at = Number(cell.dataset.cell);
+    index = puzzleOccupancy().get(at);
+    const { at: origin } = puzzle.pieces[index];
+    grab = [Math.floor(at / PUZZLE_W) - origin.y, (at % PUZZLE_W) - origin.x];
+  }
+
+  const piece = puzzle.pieces[index];
+  drag = { index, grab, x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, id: event.pointerId,
+    active: false, was: { at: piece.at && { ...piece.at }, cells: piece.cells }, floater: null };
+  window.addEventListener("pointermove", onPuzzleMove);
+  window.addEventListener("pointerup", endPuzzleDrag);
+  window.addEventListener("pointercancel", endPuzzleDrag);
+}
+
+function puzzleGeometry() {
+  const first = puzzleBoard.firstElementChild.getBoundingClientRect();
+  return { left: first.left, top: first.top, size: first.width, pitch: first.width + 2 };
+}
+
+function buildPuzzleFloater() {
+  const piece = puzzle.pieces[drag.index];
+  drag.floater?.remove();
+  drag.floater = document.createElement("div");
+  drag.floater.className = "puzzle-floater";
+  drag.floater.style.cssText = `--s:${puzzleGeometry().size}px;--w:${Math.max(...piece.cells.map((c) => c[1])) + 1};--c:var(--pz-${piece.color})`;
+  drag.floater.innerHTML = piece.cells.map(([y, x]) => `<i style="grid-area:${y + 1}/${x + 1}"></i>`).join("");
+  document.body.appendChild(drag.floater);
+}
+
+function moveFloater() {
+  const { pitch } = puzzleGeometry();
+  drag.floater.style.transform = `translate(${drag.x - drag.grab[1] * pitch - pitch / 2 + 1}px, ${drag.y - drag.grab[0] * pitch - pitch / 2 + 1}px)`;
+}
+
+function onPuzzleMove(event) {
+  if (!drag || event.pointerId !== drag.id) {
+    return;
+  }
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  if (!drag.active) {
+    if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 6) {
+      return;
+    }
+    drag.active = true;
+    const piece = puzzle.pieces[drag.index];
+    piece.at = null; // lift it off the board
+    puzzle.selected = drag.index;
+    buildPuzzleFloater();
+    renderPuzzle();
+  }
+  moveFloater();
+}
+
+function endPuzzleDrag(event) {
+  if (!drag || event.pointerId !== drag.id) {
+    return;
+  }
+  window.removeEventListener("pointermove", onPuzzleMove);
+  window.removeEventListener("pointerup", endPuzzleDrag);
+  window.removeEventListener("pointercancel", endPuzzleDrag);
+  const current = drag;
+  drag = null;
+  if (!current.active) {
+    return; // a plain click: handlePuzzleClick deals with it
+  }
+
+  current.floater.remove();
+  suppressPuzzleClick = true;
+  window.setTimeout(() => { suppressPuzzleClick = false; }, 0);
+
+  const piece = puzzle.pieces[current.index];
+  const { left, top, pitch } = puzzleGeometry();
+  const col = Math.floor((current.x - left) / pitch);
+  const row = Math.floor((current.y - top) / pitch);
+  const overBoard = col >= 0 && col < PUZZLE_W && row >= 0 && row < PUZZLE_H;
+  const y = row - current.grab[0];
+  const x = col - current.grab[1];
+
+  if (event.type !== "pointercancel" && overBoard && puzzleFits(piece, y, x, current.index)) {
+    piece.at = { y, x };
+  } else if (event.type === "pointercancel" || overBoard) {
+    // does not fit: a piece that came from the board goes back where it was
+    piece.at = current.was.at;
+    if (current.was.at) {
+      piece.cells = current.was.cells;
+    }
+  } // else dropped off the board: it stays in the tray
+  puzzle.selected = puzzle.pieces.findIndex((entry) => !entry.at);
+  renderPuzzle();
 }
 
 const sampleHabits = [
@@ -698,6 +829,7 @@ function initialize() {
     }
   });
   puzzleView.addEventListener("click", handlePuzzleClick);
+  puzzleView.addEventListener("pointerdown", startPuzzleDrag);
   document.getElementById("puzzleRotate").addEventListener("click", rotatePuzzlePiece);
   document.getElementById("puzzleNew").addEventListener("click", () => newPuzzle());
   document.getElementById("puzzleDaily").addEventListener("click", newDailyPuzzle);
