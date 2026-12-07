@@ -35,9 +35,6 @@ body[data-theme="dark"] {
 }
 
 /* Theme colors: the gradient runs from the mode's white/black to the chosen color. */
-/* piece colors follow the palette used by telex.hu's puzzle */
-body { --pz-0: #2299ee; --pz-1: #cccc00; --pz-2: #ffcc00; --pz-3: #ff33cc; --pz-4: #00aa66; }
-body[data-theme="dark"] { --pz-0: #66bbee; --pz-1: #ccee22; --pz-2: #ffaa11; --pz-3: #ee66cc; --pz-4: #00ee99; }
 body[data-scheme="purple"] { --grad-to: #c9b8fd; --sw: #7c3aed; }
 body[data-scheme="blue"] { --grad-to: #a8cbfb; --sw: #2563eb; }
 body[data-scheme="red"] { --grad-to: #fbb6b6; --sw: #dc2626; }
@@ -649,55 +646,6 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
 .scheme-button[data-scheme="green"] { background: #16a34a; }
 .scheme-button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* ---- shape puzzle ---- */
-.puzzle { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-start; }
-
-.puzzle-board {
-  display: grid;
-  grid-template-columns: repeat(5, 3.5rem);
-  grid-auto-rows: 3.5rem;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.puzzle-cell {
-  touch-action: none;
-  padding: 0;
-  border: 1px dashed var(--line-strong);
-  border-radius: 2px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.puzzle-cell.is-filled {
-  border: 0;
-  background: var(--c);
-}
-
-.puzzle-side { display: grid; gap: 1rem; max-width: 22rem; }
-.puzzle-tray { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; min-height: 4rem; }
-#puzzleHelp { margin-bottom: 1rem; }
-
-.piece {
-  touch-action: none;
-  display: grid;
-  grid-template-columns: repeat(var(--w), 1.1rem);
-  grid-auto-rows: 1.1rem;
-  align-content: start;
-  gap: 2px;
-  padding: 0.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  cursor: pointer;
-}
-
-.piece i { background: var(--c); border-radius: 2px; }
-.piece.is-selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-
 /* ---- button motion: quick spring, small overshoot ---- */
 .primary-button,
 .ghost-button,
@@ -705,16 +653,13 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
 .theme-button,
 .scheme-button,
 .tab-button,
-.day-cell,
-.piece,
-.puzzle-cell {
+.day-cell {
   transition: transform 280ms var(--spring), background var(--fast), border-color var(--fast), color var(--fast);
 }
 
 .primary-button:hover:not(:disabled),
 .ghost-button:hover:not(:disabled),
 .scheme-button:hover,
-.piece:hover,
 .day-cell:hover:not(:disabled) { transform: translateY(-2px); }
 
 .theme-button:hover,
@@ -726,9 +671,7 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
 .theme-button:active,
 .scheme-button:active,
 .tab-button:active,
-.day-cell:active:not(:disabled),
-.piece:active,
-.puzzle-cell:active { transform: scale(0.92); transition-duration: 70ms; }
+.day-cell:active:not(:disabled) { transform: scale(0.92); transition-duration: 70ms; }
 
 .day-cell.pop { animation: pop 320ms var(--spring); }
 
@@ -760,7 +703,6 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
   .day-cell { height: 2.5rem; }
 
   .form-row { grid-template-columns: 1fr 1fr 3.5rem; }
-  .puzzle-board { grid-template-columns: repeat(5, 3rem); grid-auto-rows: 3rem; }
   .calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calendar-grid-head { display: none; }
   .calendar-day { min-height: 4.5rem; }
@@ -771,17 +713,16 @@ input[type="checkbox"] { width: 1rem; min-height: 1rem; accent-color: var(--done
   * { transition: none !important; animation: none !important; }
 }
 
-.puzzle-floater {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 100;
-  display: grid;
-  grid-template-columns: repeat(var(--w), var(--s));
-  grid-auto-rows: var(--s);
-  gap: 2px;
-  opacity: 0.92;
-  pointer-events: none;
+/* ---- puzzle tab: the standalone game, embedded ---- */
+.puzzle-frame {
+  display: block;
+  width: 100%;
+  height: 780px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #1e1e1e;
 }
 
-.puzzle-floater i { border-radius: 2px; background: var(--c); }
+@media (max-width: 760px) {
+  .puzzle-frame { height: 940px; }
+}

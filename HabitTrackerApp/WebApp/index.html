@@ -14,7 +14,7 @@
   <div class="page-shell">
     <header class="masthead">
       <div class="masthead-main">
-        <p class="version">Habit Tracker v0.1.1</p>
+        <p class="version">Habit Tracker v0.1.2</p>
         <h1 id="todayLabel"></h1>
         <p class="masthead-meta"><span id="weekRange"></span><span id="focusSummary"></span></p>
       </div>
@@ -205,19 +205,7 @@
         </div>
       </section>
       <section id="puzzleView" class="tab-view">
-        <p id="puzzleHelp" class="backup-copy"></p>
-        <div class="puzzle">
-          <div id="puzzleBoard" class="puzzle-board"></div>
-          <div class="puzzle-side">
-            <div id="puzzleTray" class="puzzle-tray"></div>
-            <div class="backup-actions">
-              <button id="puzzleRotate" class="ghost-button" type="button">Forgatás (R)</button>
-              <button id="puzzleDaily" class="ghost-button" type="button">Mai feladvány</button>
-              <button id="puzzleNew" class="ghost-button" type="button">Új feladvány</button>
-            </div>
-            <p id="puzzleStatus" class="backup-status" aria-live="polite"></p>
-          </div>
-        </div>
+        <iframe class="puzzle-frame" src="pentomino.html" title="Pentomino Pack" loading="lazy" allow="fullscreen"></iframe>
       </section>
     </main>
   </div>
@@ -237,7 +225,7 @@
     </div>
   </div>
 
-  <div class="site-credit"><span>Fejes Dominik · 2026</span><span>Last Update: 2026:12:07 - 20:13</span></div>
+  <div class="site-credit"><span>Fejes Dominik · 2026</span><span>Last Update: 2026:12:07 - 20:18</span></div>
 
   <div id="calendarEventModal" class="welcome-modal" aria-hidden="true">
     <div class="welcome-card event-modal-card" role="dialog" aria-modal="true" aria-labelledby="calendarEventModalTitle">

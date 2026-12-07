@@ -651,6 +651,7 @@ function nearestCell(piece, x, y, wrapper) {
 function beginPress(event, piece, gr, gc) {
   if (event.button !== 0 || press || G.solved) { return; }
   event.preventDefault();
+  window.focus(); // preventDefault stops the browser focusing us, which matters when embedded in an iframe: R/F must reach this window
   Sound.pick(); // also unlocks audio on the first gesture
   G.selected = piece.id;
   press = {
