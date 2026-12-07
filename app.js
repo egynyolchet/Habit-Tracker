@@ -15,11 +15,6 @@ const TRANSLATIONS = {
   hu: {
     title: "Szokáskövető",
     puzzle: "Kirakó",
-    puzzleNew: "Új feladvány",
-    puzzleDaily: "Mai feladvány",
-    puzzleRotate: "Forgatás (R)",
-    puzzleSolved: "Kirakva.",
-    puzzleHelp: "Válassz egy elemet, forgasd el, majd kattints a táblára. Lerakott elemre kattintva visszaveheted.",
     language: "Nyelv",
     editProfile: "Név módosítása",
     light: "Világos",
@@ -116,11 +111,6 @@ const TRANSLATIONS = {
   en: {
     title: "Habit Tracker",
     puzzle: "Puzzle",
-    puzzleNew: "New puzzle",
-    puzzleDaily: "Today's puzzle",
-    puzzleRotate: "Rotate (R)",
-    puzzleSolved: "Solved.",
-    puzzleHelp: "Pick a piece, rotate it, then click the board. Click a placed piece to take it back.",
     language: "Language",
     editProfile: "Edit name",
     light: "Light",
@@ -217,11 +207,6 @@ const TRANSLATIONS = {
   pl: {
     title: "Śledzik nawyków",
     puzzle: "Układanka",
-    puzzleNew: "Nowa układanka",
-    puzzleDaily: "Dzisiejsza układanka",
-    puzzleRotate: "Obróć (R)",
-    puzzleSolved: "Ułożone.",
-    puzzleHelp: "Wybierz element, obróć go i kliknij planszę. Kliknij położony element, by go zdjąć.",
     language: "Język",
     editProfile: "Zmień imię",
     light: "Jasny",
@@ -318,11 +303,6 @@ const TRANSLATIONS = {
   de: {
     title: "Gewohnheitstracker",
     puzzle: "Puzzle",
-    puzzleNew: "Neues Puzzle",
-    puzzleDaily: "Heutiges Puzzle",
-    puzzleRotate: "Drehen (R)",
-    puzzleSolved: "Gelöst.",
-    puzzleHelp: "Wähle ein Teil, drehe es und klicke aufs Brett. Ein Klick auf ein gelegtes Teil nimmt es zurück.",
     language: "Sprache",
     editProfile: "Name ändern",
     light: "Hell",
@@ -417,306 +397,6 @@ const TRANSLATIONS = {
     exampleNotes: "Kurze Beschreibung oder Ort",
   }
 };
-// ---- shape puzzle: fill the board with the pieces; a random tiling guarantees a solution ----
-const PUZZLE_W = 5;
-const PUZZLE_H = 4;
-const puzzle = { pieces: [], selected: null };
-let random = Math.random;
-
-// Small seeded generator so "today's puzzle" is the same all day.
-function seededRandom(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let n = Math.imul(a ^ (a >>> 15), 1 | a);
-    n ^= n + Math.imul(n ^ (n >>> 7), 61 | n);
-    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function normalizeCells(cells) {
-  const minY = Math.min(...cells.map((c) => c[0]));
-  const minX = Math.min(...cells.map((c) => c[1]));
-  return cells.map(([y, x]) => [y - minY, x - minX]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-}
-
-function rotateCells(cells) {
-  return normalizeCells(cells.map(([y, x]) => [x, -y]));
-}
-
-const TETROMINOES = [
-  [[0, 0], [0, 1], [0, 2], [0, 3]],
-  [[0, 0], [0, 1], [1, 0], [1, 1]],
-  [[0, 0], [0, 1], [0, 2], [1, 1]],
-  [[0, 1], [0, 2], [1, 0], [1, 1]],
-  [[0, 0], [0, 1], [1, 1], [1, 2]],
-  [[0, 0], [1, 0], [2, 0], [2, 1]],
-  [[0, 1], [1, 1], [2, 1], [2, 0]]
-].map(normalizeCells);
-
-function generateTiling() {
-  const grid = Array(PUZZLE_W * PUZZLE_H).fill(false);
-  const pieces = [];
-
-  function fill() {
-    const at = grid.indexOf(false);
-    if (at < 0) {
-      return true;
-    }
-    const y0 = Math.floor(at / PUZZLE_W);
-    const x0 = at % PUZZLE_W;
-
-    for (const base of [...TETROMINOES].sort(() => random() - 0.5)) {
-      let cells = base;
-      for (let turn = 0; turn < 4; turn += 1, cells = rotateCells(cells)) {
-        // cells[0] is the first cell in reading order, so it lands on the first empty cell
-        const placed = cells.map(([y, x]) => [y - cells[0][0] + y0, x - cells[0][1] + x0]);
-        if (placed.every(([y, x]) => y >= 0 && y < PUZZLE_H && x >= 0 && x < PUZZLE_W && !grid[y * PUZZLE_W + x])) {
-          placed.forEach(([y, x]) => { grid[y * PUZZLE_W + x] = true; });
-          pieces.push(cells);
-          if (fill()) {
-            return true;
-          }
-          pieces.pop();
-          placed.forEach(([y, x]) => { grid[y * PUZZLE_W + x] = false; });
-        }
-      }
-    }
-    return false;
-  }
-
-  fill();
-  return pieces;
-}
-
-function newPuzzle(seed) {
-  random = seed === undefined ? Math.random : seededRandom(seed);
-  puzzle.pieces = generateTiling().map((cells, index) => {
-    for (let turn = Math.floor(random() * 4); turn > 0; turn -= 1) {
-      cells = rotateCells(cells);
-    }
-    return { cells, at: null, color: index };
-  });
-  puzzle.selected = 0;
-  renderPuzzle();
-}
-
-function newDailyPuzzle() {
-  newPuzzle(Number(todayKey().replaceAll("-", "")));
-}
-
-function puzzleOccupancy(ignoreIndex = -1) {
-  const occupied = new Map();
-  puzzle.pieces.forEach((piece, index) => {
-    if (piece.at && index !== ignoreIndex) {
-      piece.cells.forEach(([y, x]) => occupied.set((y + piece.at.y) * PUZZLE_W + x + piece.at.x, index));
-    }
-  });
-  return occupied;
-}
-
-function renderPuzzle() {
-  const occupied = puzzleOccupancy();
-  const solved = occupied.size === PUZZLE_W * PUZZLE_H;
-
-  puzzleBoard.innerHTML = Array.from({ length: PUZZLE_W * PUZZLE_H }, (_, cell) => {
-    const owner = occupied.get(cell);
-    return owner === undefined
-      ? `<button type="button" class="puzzle-cell" data-cell="${cell}" aria-label="${Math.floor(cell / PUZZLE_W) + 1}/${(cell % PUZZLE_W) + 1}"></button>`
-      : `<button type="button" class="puzzle-cell is-filled" data-cell="${cell}" style="--c:var(--pz-${puzzle.pieces[owner].color})" aria-label="${Math.floor(cell / PUZZLE_W) + 1}/${(cell % PUZZLE_W) + 1}"></button>`;
-  }).join("");
-
-  puzzleTray.innerHTML = puzzle.pieces.map((piece, index) => {
-    if (piece.at || (drag?.active && drag.index === index)) {
-      return "";
-    }
-    const width = Math.max(...piece.cells.map((c) => c[1])) + 1;
-    const squares = piece.cells.map(([y, x]) => `<i style="grid-area:${y + 1}/${x + 1}"></i>`).join("");
-    return `<button type="button" class="piece${index === puzzle.selected ? " is-selected" : ""}" data-piece="${index}"
-      aria-pressed="${index === puzzle.selected}" style="--c:var(--pz-${piece.color});--w:${width}">${squares}</button>`;
-  }).join("");
-
-  puzzleStatus.textContent = solved ? t("puzzleSolved") : "";
-  puzzleStatus.classList.toggle("is-success", solved);
-}
-
-function puzzleFits(piece, y, x, index) {
-  const occupied = puzzleOccupancy(index);
-  return piece.cells.every(([cy, cx]) => (
-    y + cy >= 0 && y + cy < PUZZLE_H && x + cx >= 0 && x + cx < PUZZLE_W && !occupied.has((y + cy) * PUZZLE_W + x + cx)
-  ));
-}
-
-function placePuzzlePiece(cell) {
-  const piece = puzzle.pieces[puzzle.selected];
-  if (!piece) {
-    return;
-  }
-  const y = Math.floor(cell / PUZZLE_W) - piece.cells[0][0];
-  const x = (cell % PUZZLE_W) - piece.cells[0][1];
-  if (!puzzleFits(piece, y, x, puzzle.selected)) {
-    return;
-  }
-  piece.at = { y, x };
-  const next = puzzle.pieces.findIndex((entry) => !entry.at);
-  puzzle.selected = next < 0 ? null : next;
-}
-
-function handlePuzzleClick(event) {
-  if (suppressPuzzleClick) {
-    return;
-  }
-  const cell = event.target.closest("[data-cell]");
-  const tile = event.target.closest("[data-piece]");
-
-  if (tile) {
-    puzzle.selected = Number(tile.dataset.piece);
-  } else if (cell) {
-    const index = Number(cell.dataset.cell);
-    const owner = puzzleOccupancy().get(index);
-    if (owner !== undefined) {
-      puzzle.pieces[owner].at = null;
-      puzzle.selected = owner;
-    } else {
-      placePuzzlePiece(index);
-    }
-  }
-  renderPuzzle();
-}
-
-function rotatePuzzlePiece() {
-  const piece = puzzle.pieces[puzzle.selected];
-  if (piece && !piece.at) {
-    if (drag?.active) {
-      drag.grab = rotatePoint(piece.cells, drag.grab);
-    }
-    piece.cells = rotateCells(piece.cells);
-    if (drag?.active) {
-      buildPuzzleFloater();
-      moveFloater();
-    }
-    renderPuzzle();
-  }
-}
-
-// Where a held cell ends up after rotateCells (same rotate + shift-to-origin).
-function rotatePoint(cells, [y, x]) {
-  return [x - Math.min(...cells.map((c) => c[1])), -y - Math.min(...cells.map((c) => -c[0]))];
-}
-
-// ---- drag and drop: press a piece (tray or board), move, release over the board ----
-let drag = null;
-let suppressPuzzleClick = false;
-
-function startPuzzleDrag(event) {
-  const tile = event.target.closest("[data-piece]");
-  const cell = event.target.closest(".is-filled[data-cell]");
-  if (event.button !== 0 || drag || (!tile && !cell)) {
-    return;
-  }
-
-  let index, grab;
-  if (tile) {
-    index = Number(tile.dataset.piece);
-    // hold the piece by the square closest to the pointer
-    const centers = [...tile.children].map((el) => {
-      const box = el.getBoundingClientRect();
-      return Math.hypot(event.clientX - (box.left + box.width / 2), event.clientY - (box.top + box.height / 2));
-    });
-    grab = puzzle.pieces[index].cells[centers.indexOf(Math.min(...centers))];
-  } else {
-    const at = Number(cell.dataset.cell);
-    index = puzzleOccupancy().get(at);
-    const { at: origin } = puzzle.pieces[index];
-    grab = [Math.floor(at / PUZZLE_W) - origin.y, (at % PUZZLE_W) - origin.x];
-  }
-
-  const piece = puzzle.pieces[index];
-  drag = { index, grab, x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, id: event.pointerId,
-    active: false, was: { at: piece.at && { ...piece.at }, cells: piece.cells }, floater: null };
-  window.addEventListener("pointermove", onPuzzleMove);
-  window.addEventListener("pointerup", endPuzzleDrag);
-  window.addEventListener("pointercancel", endPuzzleDrag);
-}
-
-function puzzleGeometry() {
-  const first = puzzleBoard.firstElementChild.getBoundingClientRect();
-  return { left: first.left, top: first.top, size: first.width, pitch: first.width + 2 };
-}
-
-function buildPuzzleFloater() {
-  const piece = puzzle.pieces[drag.index];
-  drag.floater?.remove();
-  drag.floater = document.createElement("div");
-  drag.floater.className = "puzzle-floater";
-  drag.floater.style.cssText = `--s:${puzzleGeometry().size}px;--w:${Math.max(...piece.cells.map((c) => c[1])) + 1};--c:var(--pz-${piece.color})`;
-  drag.floater.innerHTML = piece.cells.map(([y, x]) => `<i style="grid-area:${y + 1}/${x + 1}"></i>`).join("");
-  document.body.appendChild(drag.floater);
-}
-
-function moveFloater() {
-  const { pitch } = puzzleGeometry();
-  drag.floater.style.transform = `translate(${drag.x - drag.grab[1] * pitch - pitch / 2 + 1}px, ${drag.y - drag.grab[0] * pitch - pitch / 2 + 1}px)`;
-}
-
-function onPuzzleMove(event) {
-  if (!drag || event.pointerId !== drag.id) {
-    return;
-  }
-  drag.x = event.clientX;
-  drag.y = event.clientY;
-  if (!drag.active) {
-    if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 6) {
-      return;
-    }
-    drag.active = true;
-    const piece = puzzle.pieces[drag.index];
-    piece.at = null; // lift it off the board
-    puzzle.selected = drag.index;
-    buildPuzzleFloater();
-    renderPuzzle();
-  }
-  moveFloater();
-}
-
-function endPuzzleDrag(event) {
-  if (!drag || event.pointerId !== drag.id) {
-    return;
-  }
-  window.removeEventListener("pointermove", onPuzzleMove);
-  window.removeEventListener("pointerup", endPuzzleDrag);
-  window.removeEventListener("pointercancel", endPuzzleDrag);
-  const current = drag;
-  drag = null;
-  if (!current.active) {
-    return; // a plain click: handlePuzzleClick deals with it
-  }
-
-  current.floater.remove();
-  suppressPuzzleClick = true;
-  window.setTimeout(() => { suppressPuzzleClick = false; }, 0);
-
-  const piece = puzzle.pieces[current.index];
-  const { left, top, pitch } = puzzleGeometry();
-  const col = Math.floor((current.x - left) / pitch);
-  const row = Math.floor((current.y - top) / pitch);
-  const overBoard = col >= 0 && col < PUZZLE_W && row >= 0 && row < PUZZLE_H;
-  const y = row - current.grab[0];
-  const x = col - current.grab[1];
-
-  if (event.type !== "pointercancel" && overBoard && puzzleFits(piece, y, x, current.index)) {
-    piece.at = { y, x };
-  } else if (event.type === "pointercancel" || overBoard) {
-    // does not fit: a piece that came from the board goes back where it was
-    piece.at = current.was.at;
-    if (current.was.at) {
-      piece.cells = current.was.cells;
-    }
-  } // else dropped off the board: it stays in the tray
-  puzzle.selected = puzzle.pieces.findIndex((entry) => !entry.at);
-  renderPuzzle();
-}
-
 const sampleHabits = [
   {
     id: crypto.randomUUID(),
@@ -798,10 +478,7 @@ const calendarWeekdays = document.getElementById("calendarWeekdays");
 const calendarGrid = document.getElementById("calendarGrid");
 const tabBar = document.querySelector(".tab-bar");
 const schemeSwitch = document.querySelector(".scheme-switch");
-const puzzleBoard = document.getElementById("puzzleBoard");
-const puzzleTray = document.getElementById("puzzleTray");
-const puzzleStatus = document.getElementById("puzzleStatus");
-const puzzleView = document.getElementById("puzzleView");
+const puzzleFrame = document.querySelector(".puzzle-frame");
 const themeSwitch = document.querySelector(".theme-switch");
 const languageSelect = document.getElementById("languageSelect");
 const calendarEventModal = document.getElementById("calendarEventModal");
@@ -822,23 +499,13 @@ function initialize() {
 
   applyTheme(state.theme);
   applyScheme(state.scheme);
+  puzzleFrame.addEventListener("load", syncPuzzleTheme);
   schemeSwitch.addEventListener("click", (event) => {
     const swatch = event.target.closest("[data-scheme]");
     if (swatch) {
       setScheme(swatch.dataset.scheme);
     }
   });
-  puzzleView.addEventListener("click", handlePuzzleClick);
-  puzzleView.addEventListener("pointerdown", startPuzzleDrag);
-  document.getElementById("puzzleRotate").addEventListener("click", rotatePuzzlePiece);
-  document.getElementById("puzzleNew").addEventListener("click", () => newPuzzle());
-  document.getElementById("puzzleDaily").addEventListener("click", newDailyPuzzle);
-  document.addEventListener("keydown", (event) => {
-    if (event.key.toLowerCase() === "r" && state.activeView === "puzzle" && !event.target.closest("input, select, textarea")) {
-      rotatePuzzlePiece();
-    }
-  });
-  newDailyPuzzle();
   syncTargetInput();
   syncCalendarEventTimeInputs();
   seedCalendarEventForm();
@@ -922,7 +589,6 @@ function render() {
   renderHabits();
   renderWeeklyOverview();
   renderCalendar();
-  renderPuzzle();
 }
 
 function esc(value) {
@@ -1364,8 +1030,14 @@ function setScheme(scheme) {
   applyScheme(scheme);
 }
 
+// The embedded game cannot read our localStorage everywhere (file://), so push the theme to it.
+function syncPuzzleTheme() {
+  puzzleFrame.contentWindow?.postMessage({ type: "habit-theme", theme: state.theme, scheme: state.scheme }, "*");
+}
+
 function applyScheme(scheme) {
   document.body.dataset.scheme = scheme;
+  syncPuzzleTheme();
   schemeSwitch.querySelectorAll("[data-scheme]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.scheme === scheme));
   });
@@ -1391,6 +1063,7 @@ function setLanguage(language) {
 
 function applyTheme(theme) {
   document.body.dataset.theme = theme;
+  syncPuzzleTheme();
   themeSwitch.dataset.active = theme;
   lightModeButton.classList.toggle("is-active", theme === "light");
   darkModeButton.classList.toggle("is-active", theme === "dark");
@@ -1422,10 +1095,6 @@ function applyLanguage() {
   setText("overviewTabButton", t("overview"));
   setText("calendarTabButton", t("calendar"));
   setText("puzzleTabButton", t("puzzle"));
-  setText("puzzleRotate", t("puzzleRotate"));
-  setText("puzzleNew", t("puzzleNew"));
-  setText("puzzleDaily", t("puzzleDaily"));
-  setText("puzzleHelp", t("puzzleHelp"));
   setText("addPanelTitle", t("addGoal"));
   setText("habitNameLabel", t("habitName"));
   setText("habitReasonLabel", t("habitReason"));
