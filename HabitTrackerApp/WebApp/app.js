@@ -16,6 +16,7 @@ const TRANSLATIONS = {
   hu: {
     title: "Szokáskövető",
     puzzle: "Kirakó",
+    desktopApp: "Asztali app",
     language: "Nyelv",
     editProfile: "Név módosítása",
     light: "Világos",
@@ -112,6 +113,7 @@ const TRANSLATIONS = {
   en: {
     title: "Habit Tracker",
     puzzle: "Puzzle",
+    desktopApp: "Desktop app",
     language: "Language",
     editProfile: "Edit name",
     light: "Light",
@@ -208,6 +210,7 @@ const TRANSLATIONS = {
   pl: {
     title: "Śledzik nawyków",
     puzzle: "Układanka",
+    desktopApp: "Aplikacja desktop",
     language: "Język",
     editProfile: "Zmień imię",
     light: "Jasny",
@@ -304,6 +307,7 @@ const TRANSLATIONS = {
   de: {
     title: "Gewohnheitstracker",
     puzzle: "Puzzle",
+    desktopApp: "Desktop-App",
     language: "Sprache",
     editProfile: "Name ändern",
     light: "Hell",
@@ -400,6 +404,7 @@ const TRANSLATIONS = {
   ru: {
     title: "Трекер привычек",
     puzzle: "Головоломка",
+    desktopApp: "Приложение для ПК",
     language: "Язык",
     editProfile: "Изменить имя",
     light: "Светлая",
@@ -596,6 +601,7 @@ function initialize() {
 
   applyTheme(state.theme);
   applyScheme(state.scheme);
+  document.getElementById("desktopLink").hidden = Boolean(window.chrome?.webview);
   puzzleFrame.addEventListener("load", syncPuzzleTheme);
   schemeSwitch.addEventListener("click", (event) => {
     const swatch = event.target.closest("[data-scheme]");
@@ -1194,6 +1200,7 @@ function applyLanguage() {
   setText("overviewTabButton", t("overview"));
   setText("calendarTabButton", t("calendar"));
   setText("puzzleTabButton", t("puzzle"));
+  setText("desktopLinkText", t("desktopApp"));
   setText("addPanelTitle", t("addGoal"));
   setText("habitNameLabel", t("habitName"));
   setText("habitReasonLabel", t("habitReason"));
