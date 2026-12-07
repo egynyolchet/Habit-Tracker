@@ -9,6 +9,7 @@ const LOCALES = {
   hu: "hu-HU",
   en: "en-US",
   pl: "pl-PL",
+  ru: "ru-RU",
   de: "de-DE"
 };
 const TRANSLATIONS = {
@@ -395,7 +396,103 @@ const TRANSLATIONS = {
     exampleReason: "Es gleicht mein Energielevel aus",
     exampleEvent: "Zum Beispiel: Training",
     exampleNotes: "Kurze Beschreibung oder Ort",
-  }
+  },
+  ru: {
+    title: "Трекер привычек",
+    puzzle: "Головоломка",
+    language: "Язык",
+    editProfile: "Изменить имя",
+    light: "Светлая",
+    dark: "Тёмная",
+    overview: "Обзор",
+    calendar: "Календарь",
+    addGoal: "Новая цель",
+    habitName: "Название привычки",
+    habitReason: "Почему это важно?",
+    frequency: "Ритм",
+    color: "Цвет",
+    daily: "Ежедневно",
+    weekly: "Еженедельно",
+    weeklyTarget: "Цель на неделю",
+    weeklyTargetAuto: "Цель на неделю (авто)",
+    addHabit: "Добавить привычку",
+    backup: "Резервная копия",
+    backupTitle: "Экспорт и импорт данных",
+    backupCopy: "Сохраните привычки в файл или восстановите прежнюю копию.",
+    export: "Экспорт данных",
+    import: "Восстановить копию",
+    weeklyView: "Неделя",
+    yourHabits: "Ваши привычки",
+    loadSamples: "Загрузить примеры",
+    weeklyOverview: "Обзор недели",
+    monthlyView: "Месяц",
+    prev: "Назад",
+    next: "Вперёд",
+    googleCalendar: "Google Календарь",
+    importCalendar: "Импорт календаря",
+    importCalendarCopy: "Загрузите файл `.ics`, экспортированный из Google Календаря. События отображаются отдельными записями, а многодневные охватывают все затронутые дни.",
+    googleImport: "Импорт из Google Календаря",
+    manualEvent: "Событие вручную",
+    addProgram: "Добавить событие",
+    eventName: "Название события",
+    startDate: "Дата начала",
+    endDate: "Дата окончания",
+    allDay: "Событие на весь день",
+    startTime: "Начало",
+    endTime: "Конец",
+    notes: "Заметка",
+    saveEvent: "Сохранить событие",
+    cancelEdit: "Отменить редактирование",
+    whatCallYou: "Как к вам обращаться?",
+    welcomeCopy: "Хранится только на этом устройстве.",
+    yourName: "Ваше имя",
+    letsStart: "Начать",
+    edit: "Изменить",
+    delete: "Удалить",
+    close: "Закрыть",
+    when: "Когда",
+    duration: "Длительность",
+    source: "Источник",
+    noteEmpty: "Заметок нет.",
+    habitDeletedAria: "Удалить привычку",
+    statToday: "Выполнено сегодня",
+    statBest: "Лучшая текущая серия",
+    statThirty: "Результат за 30 дней",
+    statWeeklyWins: "Успехи недели",
+    emptyHabits: "Привычек пока нет. Добавьте первую в форме.",
+    noReason: "Заметки пока нет",
+    dailyHabit: "Ежедневная привычка",
+    streak: "Серия: {count} дн.",
+    emptyWeekly: "Обзор недели появится здесь, когда вы начнёте отслеживать привычки.",
+    noMarks: "Нет записей",
+    friend: "Друг",
+    profileCopy: "Вы можете в любой момент изменить, как приложение к вам обращается. Остальные данные сохранятся.",
+    saveName: "Сохранить имя",
+    exportSuccess: "Данные успешно экспортированы.",
+    importSuccess: "Копия успешно восстановлена.",
+    importError: "Не удалось прочитать файл. Выберите корректную резервную копию JSON.",
+    unnamedHabit: "Привычка без названия",
+    eventRequired: "Название и даты события обязательны.",
+    eventEndError: "Дата окончания не может быть раньше даты начала.",
+    eventTimeError: "Для события в один день время окончания должно быть позже времени начала.",
+    eventSaved: "Событие сохранено.",
+    eventUpdated: "Событие обновлено.",
+    sampleLoaded: "Примеры привычек загружены.",
+    calendarImportSuccess: "Импортировано событий: {count}.",
+    calendarImportError: "Не удалось обработать файл календаря. Экспортируйте файл `.ics` из Google Календаря и попробуйте снова.",
+    unnamedEvent: "Событие без названия",
+    importedCalendar: "Импортированный календарь",
+    manualEntry: "Добавлено вручную",
+    eventDeleted: "Событие удалено.",
+    allDayShort: "весь день",
+    allDayLabel: "Весь день",
+    multiDayAllDay: "Несколько дней, весь день",
+    exampleName: "Например: Алекс",
+    exampleHabit: "Утренняя прогулка",
+    exampleReason: "Выравнивает мой уровень энергии",
+    exampleEvent: "Например: Тренировка",
+    exampleNotes: "Краткое описание или место",
+  },
 };
 const sampleHabits = [
   {
@@ -956,7 +1053,8 @@ function formatWeeklyFrequency(target) {
     hu: `${target} alkalom hetente`,
     en: `${target} times per week`,
     pl: `${target} razy w tygodniu`,
-    de: `${target} Mal pro Woche`
+    de: `${target} Mal pro Woche`,
+    ru: `${target} ${{ one: "раз", few: "раза", many: "раз", other: "раза" }[new Intl.PluralRules("ru").select(target)]} в неделю`
   };
   return labels[state.language] || labels.hu;
 }
@@ -966,7 +1064,8 @@ function formatStreakValue(count) {
     hu: `${count} nap`,
     en: `${count} days`,
     pl: `${count} dni`,
-    de: `${count} Tage`
+    de: `${count} Tage`,
+    ru: `${count} ${{ one: "день", few: "дня", many: "дней", other: "дня" }[new Intl.PluralRules("ru").select(count)]}`
   };
   return labels[state.language] || labels.hu;
 }
@@ -1045,7 +1144,7 @@ function applyScheme(scheme) {
 
 function loadLanguage() {
   const storedLanguage = localStorage.getItem(LANGUAGE_KEY);
-  return ["hu", "en", "pl", "de"].includes(storedLanguage) ? storedLanguage : "hu";
+  return ["hu", "en", "pl", "de", "ru"].includes(storedLanguage) ? storedLanguage : "hu";
 }
 
 function setTheme(theme) {
@@ -1055,7 +1154,7 @@ function setTheme(theme) {
 }
 
 function setLanguage(language) {
-  state.language = ["hu", "en", "pl", "de"].includes(language) ? language : "hu";
+  state.language = ["hu", "en", "pl", "de", "ru"].includes(language) ? language : "hu";
   localStorage.setItem(LANGUAGE_KEY, state.language);
   applyLanguage();
   render();
