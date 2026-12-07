@@ -6,16 +6,20 @@
 <title>Pentomino Pack</title>
 <style>
 :root {
-  --bg: #1e1e1e;
-  --panel: #262b2e;
-  --cell: #3a474e;
-  --block: #708088;
-  --block-edge: #b0bec5;
-  --ink: #e8eaec;
-  --muted: #8c979d;
-  --line: #3d464b;
-  --ok: #7dffb0;
-  --bad: #ff5d5d;
+  --bg: #ffffff;
+  --grad-from: #ffffff;
+  --grad-to: #a8cbfb;
+  --panel: rgba(255, 255, 255, 0.82);
+  --dialog: #ffffff;
+  --cell: rgba(13, 13, 14, 0.12);
+  --block: #8a98a0;
+  --block-edge: #4b5a62;
+  --ink: #0d0d0e;
+  --ink-2: #33333a;
+  --muted: #4b4b52;
+  --line: rgba(13, 13, 14, 0.16);
+  --ok: #0a9f55;
+  --bad: #d92d2d;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --bs: min(calc(100vw - 52px), 400px);   /* board edge */
   --ps: clamp(14px, 4.4vw, 20px);          /* staged piece cell */
@@ -25,17 +29,49 @@
   :root { --bs: 432px; --ps: 26px; }
 }
 
+/* Theme comes from the habit tracker (light/dark + gradient color), see the script in <head>. */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --grad-from: #000000;
+  --grad-to: #1d3f8f;
+  --panel: rgba(10, 10, 12, 0.8);
+  --dialog: #1b1f22;
+  --cell: #3a474e;
+  --block: #708088;
+  --block-edge: #b0bec5;
+  --ink: #e8eaec;
+  --ink-2: #c3cbd0;
+  --muted: #a6a6ad;
+  --line: rgba(244, 244, 245, 0.16);
+  --ok: #7dffb0;
+  --bad: #ff5d5d;
+}
+
+:root[data-scheme="purple"] { --grad-to: #c9b8fd; }
+:root[data-scheme="blue"] { --grad-to: #a8cbfb; }
+:root[data-scheme="red"] { --grad-to: #fbb6b6; }
+:root[data-scheme="green"] { --grad-to: #a0e9ba; }
+:root[data-theme="dark"][data-scheme="purple"] { --grad-to: #4a2a8f; }
+:root[data-theme="dark"][data-scheme="blue"] { --grad-to: #1d3f8f; }
+:root[data-theme="dark"][data-scheme="red"] { --grad-to: #8f2020; }
+:root[data-theme="dark"][data-scheme="green"] { --grad-to: #17613a; }
+
 * { box-sizing: border-box; }
 
-html, body { margin: 0; background: var(--bg); color: var(--ink); }
+html, body { margin: 0; color: var(--ink); }
+html { background: var(--grad-to); }
 
 body {
   min-height: 100vh;
+  background: linear-gradient(165deg, var(--grad-from) 0%, var(--grad-to) 100%) fixed;
   font-family: var(--mono);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* embedded in the tracker: let its gradient show through */
+:root.embedded, :root.embedded body { background: transparent; }
 
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -223,14 +259,14 @@ dialog {
   padding: 1.5rem;
   border: 1px solid var(--block-edge);
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--dialog);
   color: var(--ink);
   font-family: var(--mono);
 }
 
 dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 dialog h2 { margin: 0 0 0.75rem; font-size: 1rem; letter-spacing: 0.06em; }
-dialog p, dialog li { color: #c3cbd0; font-size: 0.8125rem; line-height: 1.55; }
+dialog p, dialog li { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.55; }
 dialog ul { margin: 0.5rem 0 1rem; padding-left: 1.1rem; }
 .big { margin: 0.25rem 0; color: var(--ink) !important; font-size: 2.25rem !important; font-variant-numeric: tabular-nums; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
@@ -244,6 +280,27 @@ dialog ul { margin: 0.5rem 0 1rem; padding-left: 1.1rem; }
   * { transition: none !important; animation: none !important; }
 }
 </style>
+<script>
+// Theme: follow the habit tracker. Embedded, the tracker posts it; standalone, read the keys it stores.
+(function () {
+  const root = document.documentElement;
+  const apply = (theme, scheme) => {
+    root.dataset.theme = theme === "light" ? "light" : "dark";
+    root.dataset.scheme = ["purple", "blue", "red", "green"].includes(scheme) ? scheme : "blue";
+  };
+  let theme = null, scheme = null;
+  try {
+    theme = localStorage.getItem("personal-habit-tracker-theme");
+    scheme = localStorage.getItem("personal-habit-tracker-scheme");
+  } catch { /* blocked storage (e.g. file:// in an iframe): wait for the message */ }
+  apply(theme, scheme);
+  if (window.parent !== window) { root.classList.add("embedded"); }
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (event.source === window.parent && data && data.type === "habit-theme") { apply(data.theme, data.scheme); }
+  });
+})();
+</script>
 </head>
 <body>
 <header class="bar">

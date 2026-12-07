@@ -478,6 +478,7 @@ const calendarWeekdays = document.getElementById("calendarWeekdays");
 const calendarGrid = document.getElementById("calendarGrid");
 const tabBar = document.querySelector(".tab-bar");
 const schemeSwitch = document.querySelector(".scheme-switch");
+const puzzleFrame = document.querySelector(".puzzle-frame");
 const themeSwitch = document.querySelector(".theme-switch");
 const languageSelect = document.getElementById("languageSelect");
 const calendarEventModal = document.getElementById("calendarEventModal");
@@ -498,6 +499,7 @@ function initialize() {
 
   applyTheme(state.theme);
   applyScheme(state.scheme);
+  puzzleFrame.addEventListener("load", syncPuzzleTheme);
   schemeSwitch.addEventListener("click", (event) => {
     const swatch = event.target.closest("[data-scheme]");
     if (swatch) {
@@ -1028,8 +1030,14 @@ function setScheme(scheme) {
   applyScheme(scheme);
 }
 
+// The embedded game cannot read our localStorage everywhere (file://), so push the theme to it.
+function syncPuzzleTheme() {
+  puzzleFrame.contentWindow?.postMessage({ type: "habit-theme", theme: state.theme, scheme: state.scheme }, "*");
+}
+
 function applyScheme(scheme) {
   document.body.dataset.scheme = scheme;
+  syncPuzzleTheme();
   schemeSwitch.querySelectorAll("[data-scheme]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.scheme === scheme));
   });
@@ -1055,6 +1063,7 @@ function setLanguage(language) {
 
 function applyTheme(theme) {
   document.body.dataset.theme = theme;
+  syncPuzzleTheme();
   themeSwitch.dataset.active = theme;
   lightModeButton.classList.toggle("is-active", theme === "light");
   darkModeButton.classList.toggle("is-active", theme === "dark");
